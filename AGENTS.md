@@ -22,6 +22,7 @@ Before finishing a change, run `npm run typecheck` and `npm test`. Run `npm run 
 ## Layout
 
 - `src/data/tools.ts`: metadata for every tool (name, SEO text, steps, features, FAQs, related). Single source of truth.
+- `src/data/articles/`: hand-written articles for the tools defined directly in `tools.ts`, keyed by tool id. Batch tools (`src/data/batches/`) carry their `article` inline. There is no generated fallback: a tool without an article throws at load.
 - `src/data/categories.ts`, `src/data/pages.ts`: categories, and legal/doc pages (About, Privacy, Terms, Disclaimer, Contact).
 - `src/tools/registry.ts`: maps tool id to its lazy-loaded component.
 - `src/tools/<category>/`: tool UI components. `src/lib/<area>/`: pure logic with no React.

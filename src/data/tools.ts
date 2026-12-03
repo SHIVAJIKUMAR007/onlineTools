@@ -11,6 +11,7 @@ import { batchI } from './batches/i'
 import { batchJ } from './batches/j'
 import { batchK } from './batches/k'
 import { batchL } from './batches/l'
+import { coreArticles } from './articles'
 
 export interface Faq {
   q: string
@@ -56,41 +57,11 @@ export type ToolInput = Omit<ToolMeta, 'slug' | 'kind' | 'h1' | 'article'> & {
   article?: ToolArticle
 }
 
-const articleCategoryName: Record<CategoryId, string> = {
-  image: 'image',
-  pdf: 'PDF',
-  text: 'text',
-  developer: 'developer',
-  converters: 'conversion',
-  calculators: 'calculator',
-  utilities: 'utility',
-}
-
-const createArticle = (x: ToolInput): ToolArticle => {
-  const categoryName = articleCategoryName[x.category]
-  const relatedKeywords = x.keywords.slice(0, 4).join(', ')
-  const featureSummary = x.features.slice(0, 3).join('; ')
-  const stepSummary = x.steps.join(' ')
-  const inputLimit = x.accept
-    ? `The supported input is intended for ${x.accept.slice(0, 5).join(', ')} files. Browser and device limits still apply to large, damaged or unusually high-resolution inputs.`
-    : 'The tool works with text entered or pasted into the page. Very large inputs may take longer to process depending on browser and device performance.'
-
-  return {
-    title: `A practical guide to ${x.name}`,
-    paragraphs: [
-      `${x.name} is an online ${categoryName} tool for ${x.description.replace(/\.$/, '')}. It is designed for ${relatedKeywords} tasks that need a quick, repeatable result without installing a separate application. Start with the input area above and use the options that match the output you need.`,
-      `${x.intro} The interface keeps the work in one place, so you can review the result before copying or downloading it. ${x.accept ? 'A local file remains in the browser while it is processed.' : 'Your pasted text stays in the page unless you choose a separate service or download function.'}`,
-      `To use ${x.name}, follow the tool's controls rather than a separate document or upload form. ${stepSummary} Checking the preview, output or status after each operation helps catch an incorrect setting before you copy or save the result.`,
-      `The main features include ${featureSummary}. These options are useful when the input must be handled consistently, especially for repeated work or when several files need the same setting. Keep the original copy until you have checked the finished output, since conversions can change format, metadata or visual details.`,
-      inputLimit,
-      `Choose settings carefully and compare the result with the source. Depending on the operation, quality, formatting or data structure may change; the tool cannot recover detail that was already removed or repair every damaged file. For a final document or published asset, open the output in the target application before sharing it.`,
-      `Processing is performed through the browser, and the page does not require an account for this tool. Do not paste passwords, private records or confidential source material unless you understand the data you are working with. Close the page when you finish a sensitive task, and follow your organization's rules for retaining and distributing the resulting files.`,
-    ],
-  }
-}
-
 const t = (x: ToolInput): ToolMeta => {
-  const article = x.article ?? createArticle(x)
+  // Every tool needs its own hand-written article. There is deliberately no generated fallback:
+  // templated text across many pages reads as scaled, low-value content to search engines and ad reviewers.
+  const article = x.article ?? coreArticles[x.id]
+  if (!article) throw new Error(`Tool "${x.id}" has no article. Add one in src/data/articles/ or on the tool entry.`)
   return {
     ...x,
     article,
@@ -137,7 +108,7 @@ export const tools: ToolMeta[] = [
       },
       {
         q: 'Are my images uploaded?',
-        a: 'No. Compression happens in your browser with WebAssembly. You can disconnect from the internet after the page loads and it still works.',
+        a: 'No. Compression happens in your browser with WebAssembly. The codecs download the first time you compress something. After that, compression keeps working even if you go offline.',
       },
     ],
     related: ['image-resizer', 'jpg-to-webp', 'png-to-webp', 'image-converter'],
@@ -221,7 +192,7 @@ export const tools: ToolMeta[] = [
     seoDescription: 'Convert JPG and JPEG files to PNG online. Batch processing, no upload, no sign-up.',
     intro:
       'Convert JPEG photos to PNG when an app requires it or you want to edit without further JPEG compression. The PNG will be larger, and it will not restore detail the JPG already lost.',
-    steps: ['Add JPG files.', 'Click Convert.', 'Download the PNG files or a ZIP.'],
+    steps: ['Add JPG files.', 'Wait a moment while each file converts automatically.', 'Download the PNG files or a ZIP.'],
     features: ['Batch conversion', 'Lossless output', 'ZIP download', 'No upload'],
     faqs: [
       {
@@ -291,7 +262,7 @@ export const tools: ToolMeta[] = [
     seoTitle: 'WebP to PNG Converter: Free and Private',
     seoDescription: 'Convert WebP images to PNG in your browser. Transparency is kept. Batch processing, no upload.',
     intro: 'Open WebP files in software that does not support them by converting to PNG. Transparency is preserved.',
-    steps: ['Add WebP files.', 'Click Convert.', 'Download PNG files or a ZIP.'],
+    steps: ['Add WebP files.', 'Let each file convert automatically as it is added.', 'Download PNG files or a ZIP.'],
     features: ['Transparency preserved', 'Batch conversion', 'ZIP download', 'No upload'],
     faqs: [
       { q: 'Does it work with animated WebP?', a: 'Only the first frame is converted. Animated output is not supported.' },
@@ -353,7 +324,7 @@ export const tools: ToolMeta[] = [
     steps: ['Add an image.', 'Use the rotate and flip buttons.', 'Download the result.'],
     features: ['90°, 180°, 270° rotation', 'Horizontal and vertical flip', 'Live preview', 'No upload'],
     faqs: [
-      { q: 'Will rotating lower the quality?', a: 'Rotating by multiples of 90 degrees moves pixels without resampling. Only a lossy export format adds compression.' },
+      { q: 'Will rotating lower the quality?', a: 'Rotating by multiples of 90 degrees moves pixels without resampling. A PNG stays lossless, but a JPG or WebP is saved again at quality 92 by default, which adds a small amount of compression.' },
       { q: 'My photo is rotated wrongly after upload. Why?', a: 'Phones store orientation in EXIF. This tool applies it when loading, so what you see is what you download.' },
     ],
     related: ['image-cropper', 'image-resizer', 'image-converter', 'image-compressor'],
@@ -432,7 +403,7 @@ export const tools: ToolMeta[] = [
     seoDescription: 'View image dimensions, file type, EXIF camera data, GPS location and dominant colors. Files are read locally and never uploaded.',
     intro:
       'See what is inside an image before you share it. The viewer reads EXIF camera settings, timestamps and GPS coordinates when present, and samples the picture for its main colors.',
-    steps: ['Add an image.', 'Read the file details, EXIF fields and color summary.', 'Use Remove metadata to download a clean copy.'],
+    steps: ['Add an image.', 'Read the file details, EXIF fields and color summary.', 'Use Download without metadata to save a clean copy.'],
     features: ['EXIF, GPS and timestamps when present', 'Detected type from file contents', 'Dominant colors and transparency check', 'One-click metadata stripping'],
     faqs: [
       { q: 'Why is there no EXIF data?', a: 'Many apps and websites strip it. Screenshots, PNGs and edited exports often have none.' },
@@ -507,7 +478,7 @@ export const tools: ToolMeta[] = [
     seoTitle: 'PDF Merger: Combine PDFs Without Uploading',
     seoDescription: 'Merge multiple PDF files into one document. Reorder files before merging. Private, free, and runs in your browser.',
     intro:
-      'Add PDFs, drag them into the order you want, and merge them into a single file. Pages are copied as they are, so text stays selectable and quality is unchanged.',
+      'Add PDFs, use the arrows to put them in the order you want, and merge them into a single file. Pages are copied as they are, so text stays selectable and quality is unchanged.',
     steps: ['Add two or more PDFs.', 'Reorder them with the arrows.', 'Click Merge and download the combined PDF.'],
     features: ['Reorder before merging', 'Page counts shown per file', 'Password-protected files are flagged', 'No quality loss'],
     faqs: [
@@ -586,7 +557,7 @@ export const tools: ToolMeta[] = [
     seoTitle: 'PDF to Images: Convert PDF Pages to PNG or JPG',
     seoDescription: 'Convert PDF pages to PNG or JPG images at the resolution you choose. Select a page range and download a ZIP. No upload.',
     intro:
-      'Render pages with PDF.js at 72 to 300 DPI. Choose a page range, pick PNG for crisp text or JPG for smaller files, and download images one by one or together.',
+      'Render pages with PDF.js at 72, 150, 200 or 300 DPI. Choose a page range, pick PNG for crisp text or JPG for smaller files, and download images one by one or together.',
     steps: ['Add a PDF.', 'Choose pages, format and resolution.', 'Convert and download.'],
     features: ['Page ranges', 'PNG or JPG', 'Resolution up to 300 DPI', 'ZIP download'],
     faqs: [
@@ -609,7 +580,7 @@ export const tools: ToolMeta[] = [
     intro:
       'Add photos or scans, arrange them, and generate a PDF. Choose A4, Letter, or fit the page to each image, then set margins and orientation.',
     steps: ['Add images.', 'Reorder them and set page size and margins.', 'Create and download the PDF.'],
-    features: ['Reorder pages', 'A4, Letter, or fit-to-image', 'Adjustable margins', 'JPG and PNG embedded without re-encoding'],
+    features: ['Reorder pages', 'A4, Letter, Legal, A5 or fit-to-image', 'Adjustable margins', 'Most JPG and PNG files embedded without re-encoding'],
     faqs: [
       { q: 'Will image quality drop?', a: 'JPG and PNG files are embedded directly. WebP files are converted to PNG first.' },
       { q: 'Can I mix portrait and landscape?', a: 'Yes. With "Auto" orientation each page follows its image.' },
@@ -628,7 +599,7 @@ export const tools: ToolMeta[] = [
     seoDescription: 'Inspect a PDF for page count, file size, title, author, creator and dates. Runs locally, no upload.',
     intro: 'Check what a PDF says about itself: title, author, the software that produced it, dates, page sizes and encryption status.',
     steps: ['Add a PDF.', 'Read the document properties.', 'Optionally download a copy with the metadata cleared.'],
-    features: ['Title, author, subject, keywords', 'Creator, producer and dates', 'Page count and page sizes', 'Clean copy without metadata'],
+    features: ['Title, author, subject, keywords', 'Creator, producer and dates', 'Page count and page sizes', 'Clean copy with text fields and XMP removed'],
     faqs: [
       { q: 'Can I edit the metadata?', a: 'You can download a copy with the standard fields cleared. Custom metadata streams may remain.' },
       { q: 'Why are fields empty?', a: 'Many PDFs do not set them.' },
@@ -691,9 +662,9 @@ export const tools: ToolMeta[] = [
     seoDescription: 'Convert text to uppercase, lowercase, title case, sentence case, camelCase, snake_case and kebab-case instantly in your browser.',
     intro: 'Type or paste text and click a case. Programmer cases split on spaces, dashes, underscores and capital letters, so userID_value becomes user-id-value.',
     steps: ['Paste your text.', 'Click the case you want.', 'Copy the result.'],
-    features: ['Seven case styles', 'Smart word splitting', 'Copy in one click', 'Multi-line safe'],
+    features: ['Nine case styles', 'Smart word splitting', 'Copy in one click', 'Multi-line safe'],
     faqs: [
-      { q: 'How does Title Case treat small words?', a: 'Short words like a, of and the stay lowercase unless they start the text.' },
+      { q: 'How does Title Case treat small words?', a: 'Short words like a, of and the stay lowercase unless they start the text or follow a full stop, question mark, exclamation mark, colon or line break.' },
       { q: 'Does it handle accents?', a: 'Yes. Conversions use your browser Unicode rules.' },
     ],
     related: ['word-counter', 'text-reverser', 'remove-duplicate-lines', 'json-formatter'],
@@ -727,7 +698,7 @@ export const tools: ToolMeta[] = [
     seoDescription: 'Compare two blocks of text and highlight additions and deletions, line by line or word by word. Runs in your browser.',
     intro: 'Paste the original on the left and the changed version on the right. Additions are green, deletions are red, and word-level changes are highlighted inside changed lines.',
     steps: ['Paste both versions.', 'Choose line or word comparison.', 'Review the highlighted changes.'],
-    features: ['Side-by-side view', 'Line and word modes', 'Ignore whitespace option', 'Counts of added and removed lines'],
+    features: ['Side-by-side view', 'Line, word and character modes', 'Ignore whitespace option', 'Counts of added and removed lines'],
     faqs: [
       { q: 'Is there a size limit?', a: 'Very large inputs get slow because diffing is expensive. Tens of thousands of lines is fine.' },
       { q: 'Is my text sent anywhere?', a: 'No. The comparison runs in this tab.' },
@@ -783,7 +754,7 @@ export const tools: ToolMeta[] = [
     seoTitle: 'JSON Formatter and Validator: Pretty Print',
     seoDescription: 'Format, minify and validate JSON in your browser. Errors show the line and column. Your data is never uploaded.',
     intro: 'Paste JSON to format it with 2 or 4 spaces or tabs, minify it, or validate it. When the JSON is invalid, the error is highlighted with its line and column.',
-    steps: ['Paste JSON into the input.', 'Choose Format, Minify or Validate.', 'Copy the output.'],
+    steps: ['Paste JSON into the input.', 'Choose Format or Minify. The JSON is validated as you type.', 'Copy the output.'],
     features: ['Line and column error highlighting', 'Indent size options', 'Optional key sorting', 'Local only, safe for sensitive data'],
     faqs: [
       { q: 'Does it accept comments or trailing commas?', a: 'No. It validates strict JSON, which is what parsers expect.' },
@@ -824,7 +795,7 @@ export const tools: ToolMeta[] = [
     features: ['UTF-8 safe', 'URL-safe variant', 'Clear errors for invalid input', 'Copy in one click'],
     faqs: [
       { q: 'Is Base64 encryption?', a: 'No. Anyone can decode it. It only makes binary data safe to put in text.' },
-      { q: 'Why does decoding fail?', a: 'The input may have invalid characters or be missing padding. The tool tells you which.' },
+      { q: 'Why does decoding fail?', a: 'The input may contain characters outside the Base64 alphabet, have an impossible length, or decode to bytes that are not valid UTF-8 text. Missing = padding is added for you.' },
     ],
     related: ['image-to-base64', 'url-encoder-decoder', 'jwt-decoder', 'hash-generator'],
   }),
@@ -856,7 +827,7 @@ export const tools: ToolMeta[] = [
     seoTitle: 'UUID Generator: Create UUID v4 in Bulk',
     seoDescription: 'Generate random UUID v4 identifiers, up to 1000 at a time, and copy one or all. Uses your browser crypto API.',
     intro: 'Generate cryptographically random version 4 UUIDs with the Web Crypto API. Copy a single value or the whole list, in upper or lower case, with or without hyphens.',
-    steps: ['Choose how many.', 'Click Generate.', 'Copy one or all.'],
+    steps: ['Choose how many.', 'Read the list, which fills in automatically, or press Generate new.', 'Copy one or all.'],
     features: ['Web Crypto randomness', 'Upper or lower case', 'Hyphens optional', 'Up to 1000 at once'],
     faqs: [
       { q: 'Can two UUIDs collide?', a: 'In practice no. The chance is negligible for v4 UUIDs.' },

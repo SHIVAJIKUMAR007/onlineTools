@@ -40,6 +40,27 @@ describe('tool registry', () => {
       if (t.kind === 'file') expect(t.accept!.length, t.id).toBeGreaterThan(0)
     }
   })
+  it('gives every tool an article whose title and paragraphs appear on no other tool', () => {
+    const titles = new Map<string, string>()
+    const paragraphs = new Map<string, string>()
+    for (const t of tools) {
+      const title = t.article.title.trim().toLowerCase()
+      expect(titles.get(title), `${t.id} article title duplicates ${titles.get(title)}`).toBeUndefined()
+      titles.set(title, t.id)
+      for (const p of t.article.paragraphs) {
+        const key = p.trim().toLowerCase()
+        expect(paragraphs.get(key), `${t.id} paragraph duplicates ${paragraphs.get(key)}`).toBeUndefined()
+        paragraphs.set(key, t.id)
+      }
+    }
+  })
+  it('keeps articles free of the old generated-template phrasing and dashes', () => {
+    for (const t of tools) {
+      const text = [t.article.title, ...t.article.paragraphs].join(' ')
+      expect(text, t.id).not.toMatch(/A practical guide to|is designed for .* tasks that need/)
+      expect(text, `${t.id} uses an em or en dash`).not.toMatch(/[–—]/)
+    }
+  })
   it('only references related tools that exist, never itself', () => {
     for (const t of tools) {
       expect(t.related.length, t.id).toBeGreaterThanOrEqual(3)
