@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { categories, categoryById } from '@/data/categories'
 import { popularOrder, popularTools, relatedTools, toolById, toolBySlug, toolPath, tools, toolsInCategory } from '@/data/tools'
@@ -165,6 +167,19 @@ describe('SEO', () => {
   })
   it('privacy page names the model host', () => {
     expect(seoForPath('/privacy', site)!.bodyHtml).toContain('huggingface.co')
+  })
+  it('privacy page discloses Google Analytics while index.html loads it, with consent defaults first', () => {
+    const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8')
+    const privacy = seoForPath('/privacy', site)!.bodyHtml
+    if (html.includes('firebase-analytics')) {
+      expect(privacy).toContain('Google Analytics')
+      expect(privacy).toContain('_ga')
+      expect(privacy).toContain('tools.google.com/dlpage/gaoptout')
+      const consentAt = html.indexOf("gtag('consent', 'default'")
+      expect(consentAt, 'consent defaults missing from index.html').toBeGreaterThan(-1)
+      expect(consentAt).toBeLessThan(html.indexOf('firebase-analytics'))
+      for (const region of ['DE', 'FR', 'GB', 'CH', 'NO']) expect(html).toContain(`'${region}'`)
+    }
   })
   it('publishes unique blog routes with more than 800 words of article text', () => {
     expect(new Set(blogPosts.map((post) => post.slug)).size).toBe(blogPosts.length)

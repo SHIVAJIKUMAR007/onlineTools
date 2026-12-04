@@ -56,6 +56,7 @@ How to write it:
 ## Rules
 
 - **Privacy is the product.** Never send user files or text to a server or third party. No uploads, analytics on tool input, or CDN-loaded runtime code. The only network fetch of this kind is the background-remover model from Hugging Face. If you change what the site downloads or stores, update the Privacy Policy in `src/data/pages.ts`.
+- **Analytics exception (decided by the owner).** Google Analytics for Firebase loads from Google's CDN in `index.html` for page-view counts only. It must never receive tool input. It is disclosed in the Privacy Policy "Analytics" section, and Google Consent Mode v2 defaults in `<head>` deny storage in the EEA, UK and Switzerland until a consent message grants it. Keep the consent block above every Google tag, and keep the policy in sync if you change either (a test in `src/test/registry.test.ts` checks both).
 - **Cloudflare limit: 25 MiB per asset.** `vite.config.ts` deliberately drops the 25.6 MiB onnxruntime `asyncify` wasm, so WebGPU is off and the background remover is CPU-only. Check `find dist -size +25000k` after build-affecting changes.
 - **No `public/_redirects`.** The SPA fallback lives in `wrangler.jsonc` (`not_found_handling: single-page-application`); a catch-all `_redirects` rule is rejected as a loop.
 - Ads are planned. Keep the Privacy, Terms and Disclaimer wording in sync with reality, and avoid claiming "no ads" or "no tracking".

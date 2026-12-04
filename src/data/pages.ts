@@ -16,6 +16,7 @@ export interface DocPage {
 
 export const SITE_NAME = 'Stayput'
 export const MODEL_HOST = 'huggingface.co'
+export const ANALYTICS_HOSTS = 'www.gstatic.com and www.googletagmanager.com'
 export const CONTACT_EMAIL = 'official.shivaji007@gmail.com'
 
 export const aboutPage: DocPage = {
@@ -37,7 +38,7 @@ export const aboutPage: DocPage = {
       heading: 'How it works',
       paragraphs: [
         'When you open a tool, your browser downloads the page and the code for that tool. When you drop in a file, the browser reads it into memory and the tool processes it there. The result is a Blob that you save to disk. No request carries your file anywhere.',
-        'You can check this yourself. Open your browser developer tools, switch to the Network tab, and process a file. You will see no upload.',
+        'You can check this yourself. Open your browser developer tools, switch to the Network tab, and process a file. You will see requests for the page code and for Google Analytics, which counts page visits, but none that carries your file.',
       ],
     },
     {
@@ -70,7 +71,7 @@ export const privacyPage: DocPage = {
   seoDescription:
     'Stayput processes your files locally in your browser. This policy states exactly what stays on your device and the few external resources the site downloads.',
   lead: 'Short version: your files and text never leave your device. This page lists the exceptions precisely.',
-  updated: 'November 19, 2026',
+  updated: 'December 4, 2026',
   sections: [
     {
       heading: 'What stays on your device',
@@ -85,12 +86,24 @@ export const privacyPage: DocPage = {
       list: [
         'The site itself: HTML, CSS, JavaScript, WebAssembly codecs and fonts, served from the site\'s own host. Code for each tool loads only when you open that tool.',
         `AI models for the Background Remover. When you open that tool and process an image for the first time, your browser downloads model files from ${MODEL_HOST} (the Hugging Face model hub and its content delivery network). Your image is not part of that request. The files are cached in your browser so they are not downloaded again.`,
+        `Google Analytics scripts, loaded on every page from ${ANALYTICS_HOSTS}. See "Analytics" below.`,
+      ],
+    },
+    {
+      heading: 'Analytics',
+      paragraphs: [
+        'We use Google Analytics for Firebase, a Google service, to count visits and see which pages and tools people open. It helps us decide what to fix and which tools to build next.',
+        'For each visit it records the page address and title, the page you came from, your browser, device type, screen size and language, and an approximate location that Google works out from your IP address. It also records events such as page views and how long a page stays open, and, depending on our settings, scrolling and clicks on links to other sites. Words you type into the search box on the Tools page become part of the page address, so they are included. Google Analytics does not log or store IP addresses.',
+        'It never receives the files you process or the text you type or paste into a tool. Those stay in your browser.',
+        'Google Analytics sets first-party cookies named _ga and _ga_ followed by an ID, which tell one visit from another and can last up to two years. Google handles the data under its own privacy policy at https://policies.google.com/privacy.',
+        'In the European Economic Area, the United Kingdom and Switzerland, analytics cookies are switched off by default using Google Consent Mode. Unless you agree through a consent message, Google Analytics sets no cookies there and sends only limited signals without a cookie or identifier.',
+        'Anywhere, you can opt out with Google\'s browser add-on at https://tools.google.com/dlpage/gaoptout, by blocking cookies for this site in your browser settings, or with a content blocker. The tools keep working if you do.',
       ],
     },
     {
       heading: 'What we store in your browser',
       paragraphs: [
-        'The tools themselves do not set cookies. The Background Remover stores downloaded model files in your browser Cache Storage so the next visit is faster. You can remove them any time by clearing site data in your browser settings. The Pomodoro Timer saves your chosen session lengths and auto-start setting in your browser local storage. The Online Notepad and the To-Do List save your notes and tasks in your browser local storage (under the keys stayput:notepad:v1 and stayput:todo:v1) so they are still there next time. That data stays on your device, is not encrypted, and is lost if you clear site data. We never receive it. The Emoji Picker keeps your last 24 used emoji in local storage under the key stayput-emoji-recent, and you can clear them with the Clear recent button.',
+        'The tools themselves do not set cookies. Google Analytics and advertising partners set their own cookies, described in the "Analytics" and "Advertising and cookies" sections. The Background Remover stores downloaded model files in your browser Cache Storage so the next visit is faster. You can remove them any time by clearing site data in your browser settings. The Pomodoro Timer saves your chosen session lengths and auto-start setting in your browser local storage. The Online Notepad and the To-Do List save your notes and tasks in your browser local storage (under the keys stayput:notepad:v1 and stayput:todo:v1) so they are still there next time. That data stays on your device, is not encrypted, and is lost if you clear site data. We never receive it. The Emoji Picker keeps your last 24 used emoji in local storage under the key stayput-emoji-recent, and you can clear them with the Clear recent button.',
       ],
     },
     {
@@ -98,7 +111,7 @@ export const privacyPage: DocPage = {
       paragraphs: [
         'Stayput may show ads from third-party advertising partners, such as Google AdSense, to cover running costs. These partners may use cookies, device identifiers or similar technologies to show ads and measure how they perform. This may include personalized ads based on your past visits to this and other websites.',
         'Ad providers collect this data under their own privacy policies. Google, as a third-party vendor, uses cookies to serve ads based on your visits to this and other sites. You can opt out of personalized advertising at https://adssettings.google.com, and learn more about how Google uses data from sites that use its services at https://policies.google.com/technologies/partner-sites.',
-        'Where the law requires it (for example in the European Economic Area, the United Kingdom and some US states), we ask for your consent before ad cookies are used, and you can decline. You can also block or delete cookies in your browser settings.',
+        'In the European Economic Area, the United Kingdom and Switzerland, ad cookies and personalized ads are switched off by default and are only used if you agree through a consent message, which you can decline. You can also block or delete cookies in your browser settings.',
         'Ads are separate from the tools. Ad providers do not receive your files or text, because those are processed in your browser and are never sent anywhere.',
       ],
     },
@@ -268,7 +281,7 @@ export const docPages: DocPage[] = [aboutPage, privacyPage, termsPage, disclaime
 export const homeFaqs = [
   {
     q: 'Are my files really not uploaded?',
-    a: 'Right. Tools run in your browser, so files are read into memory on your device and never sent to a server. Open your browser Network tab while you use a tool to confirm. The one download is the AI model for the Background Remover, and it does not include your image.',
+    a: 'Right. Tools run in your browser, so files are read into memory on your device and never sent to a server. Open your browser Network tab while you use a tool to confirm. You will see Google Analytics requests that count page visits and, for the Background Remover, an AI model download. Neither includes your files.',
   },
   {
     q: 'Does it work offline?',
