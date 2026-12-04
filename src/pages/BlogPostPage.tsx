@@ -26,6 +26,12 @@ export default function BlogPostPage() {
               </a>
               <span aria-hidden="true"> · </span>
               <time dateTime={post.publishedAt}>{blogDateLabel(post.publishedAt)}</time>
+              {post.updatedAt && post.updatedAt !== post.publishedAt && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  Updated <time dateTime={post.updatedAt}>{blogDateLabel(post.updatedAt)}</time>
+                </>
+              )}
               <span aria-hidden="true"> · </span>
               {blogReadingTime(post)} min read
             </p>

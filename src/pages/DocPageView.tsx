@@ -19,6 +19,18 @@ export default function DocPageView({ page }: { page: DocPage }) {
                   {s.list.map((l) => <li key={l}>{l}</li>)}
                 </ul>
               )}
+              {s.links && (
+                <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-medium">
+                  {s.links.map((l) => {
+                    const external = l.href.startsWith('http')
+                    return (
+                      <a key={l.href} href={l.href} className="text-accent hover:underline" {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+                        {l.label}
+                      </a>
+                    )
+                  })}
+                </p>
+              )}
             </div>
           </section>
         ))}

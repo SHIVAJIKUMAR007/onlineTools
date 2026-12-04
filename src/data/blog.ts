@@ -1,10 +1,8 @@
-import { CONTACT_EMAIL } from './pages'
+import { SITE_OWNER } from './pages'
 
 /** Author of every blog post. Shown as a byline and in BlogPosting JSON-LD. */
 export const BLOG_AUTHOR = {
-  name: 'Shivaji Kumar',
-  email: CONTACT_EMAIL,
-  linkedin: 'https://www.linkedin.com/in/shivaji-kumar007/',
+  ...SITE_OWNER,
   bio: 'Shivaji Kumar builds the Stayput tools and writes these guides on how they work and where their limits are.',
 } as const
 
@@ -22,6 +20,8 @@ export interface BlogPost {
   image: string
   imageAlt: string
   publishedAt: string
+  /** Set only when the content changed after publishing. Drives dateModified, the sitemap and the "Updated" label. */
+  updatedAt?: string
   toolSlug: string
   toolCta: string
   sections: BlogSection[]
@@ -977,6 +977,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/image-cropper-guide.webp',
     imageAlt: 'Desert road between red rock hills, a wide photo that can be cropped to the right size',
     publishedAt: '2026-11-23',
+    updatedAt: '2026-12-04',
     toolSlug: 'image-cropper',
     toolCta: 'Crop an image in your browser',
     sections: [
@@ -991,7 +992,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Set the frame before moving it',
         paragraphs: [
           'Open the image and look at the whole scene before tightening the frame. Decide which details must remain: a person’s face, a product label, a landmark, or the edges of a document. Select a preset ratio when the destination requires one, or use a free crop when you have more room to choose.',
-          'A fixed ratio keeps the frame’s proportions while you resize it, which helps a set of thumbnails look consistent. Freeform cropping gives you control over both width and height for a one-off composition. If you have exact pixel requirements, use the numeric left, top, width, and height fields instead of estimating by eye.'
+          "A fixed ratio keeps the frame’s proportions while you resize it, which helps a set of thumbnails look consistent. Freeform cropping gives you control over both width and height for a one-off composition. If you have exact pixel requirements, use the numeric left, top, width, and height fields instead of estimating by eye. A 1:1 ratio suits most avatars, 16:9 fits video thumbnails and wide headers, and 4:5 is a common portrait shape for social feeds.",
         ]
       },
       {
@@ -1019,6 +1020,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Understand what happens to image quality',
         paragraphs: [
           'Cropping removes pixels outside the frame; it does not invent detail inside it. A crop from a large original can still be sharp, while a very small selected area may become soft when enlarged elsewhere. Check output dimensions before using it as a large banner or print image, especially when the source was a thumbnail.',
+          "Exact sizes and print jobs each need one more step. If a service asks for a set pixel count, crop to the right shape first, then resize a copy to that size with an image resizer. For print, ask the printer for the trim size and bleed. The cropper's numeric fields describe a rectangle of pixels and have no bleed setting, so a crop that looks right on screen can still lose its edges when the sheet is trimmed.",
           'Stayput exports the selected area as PNG, JPG, or WebP. PNG keeps pixel values without lossy compression, while JPG and lossy WebP can trade detail for a smaller file. Repeatedly saving a lossy image can add artifacts, so start from the best original you have.'
         ]
       },
@@ -1027,7 +1029,6 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'A live crop preview makes placement quick, but verify the exported file as well. Open it at the size people will see, look for a clipped edge, and check that important text remains legible. If the image appears in a responsive card, test both wide and narrow layouts because the page may crop it again.',
           'Save the result with a name that records its use, such as `team-profile-square.png` or `homepage-banner.webp`. Keep the uncropped source in a separate folder. If a design changes, you can make a new frame without trying to recover pixels discarded in an earlier export.',
-          "When a crop must match a platform's exact specification, check both the ratio and the final dimensions. A square selection from a very small source can still be too small for a high-resolution profile image. Set the frame to the intended shape, note its output width and height, and resize separately if the service asks for a particular pixel count. For print, ask for the trim size and bleed rather than guessing from a screen preview. The cropper's numeric controls are useful for a precise rectangle, but they do not add pixels or mark a print bleed area. Keep enough margin around the subject for the design to survive alternate crops, then inspect the exported version at the size and shape where it will actually be displayed."
         ]
       }
     ]
@@ -1041,6 +1042,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/png-to-jpg-conversion.webp',
     imageAlt: 'Green fern fronds filling the frame, a detailed photo converted from PNG to JPG',
     publishedAt: '2026-11-23',
+    updatedAt: '2026-12-04',
     toolSlug: 'png-to-jpg',
     toolCta: 'Convert PNG files to JPG',
     sections: [
@@ -1048,7 +1050,8 @@ export const blogPosts: BlogPost[] = [
         heading: 'Decide whether JPG fits the image',
         paragraphs: [
           'PNG to JPG conversion helps when a photo upload accepts JPEG but rejects PNG, or when a photograph needs a smaller file for email or a website. JPG is widely supported and handles photographic tones efficiently. It is less suitable for screenshots with tiny text, sharp interface shapes, or logos that need a transparent background.',
-          'The extension alone does not tell you what kind of picture you have. A PNG might be a camera photo, screenshot, icon, or scanned form. Look at its edges and content before choosing the new format. If the image contains crisp lettering or flat-color artwork, try another supported format or keep the PNG rather than introducing blur.'
+          'The extension alone does not tell you what kind of picture you have. A PNG might be a camera photo, screenshot, icon, or scanned form. Look at its edges and content before choosing the new format. If the image contains crisp lettering or flat-color artwork, try another supported format or keep the PNG rather than introducing blur.',
+          "Renaming a file from `.png` to `.jpg` does not convert it. The bytes inside are still PNG, and a strict upload form or image library may reject the mismatch. A converter decodes the pixels and writes real JPEG data, which is why the output size changes even when the picture looks the same.",
         ]
       },
       {
@@ -1062,7 +1065,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Set a sensible quality level',
         paragraphs: [
           'JPG uses lossy compression, so it discards some image information to reduce file size. A quality slider changes how much compression the browser encoder applies. Higher settings usually retain more detail and produce larger files. The size change varies with the source, so a percentage cannot guarantee a particular number of kilobytes.',
-          'Start near the default quality, then compare the output with the PNG at its display size. Look for halos around dark edges, blocky texture in shadows, and smudged lettering. If the differences are obvious, raise quality. If the two look alike and the file is still too large, resize to the needed pixel dimensions before lowering quality further.'
+          "The tool starts at quality 90, which is a sensible first try. Compare the output with the PNG at its display size and look for halos around dark edges, blocky texture in shadows, and smudged lettering. If the differences are obvious, raise quality. If the two look alike and the file is still too large, resize to the needed pixel dimensions before lowering quality further.",
         ]
       },
       {
@@ -1083,7 +1086,8 @@ export const blogPosts: BlogPost[] = [
         heading: 'Keep the PNG when it is the better master',
         paragraphs: [
           'A JPG cannot restore detail removed by compression, and a converted JPG cannot recover transparency. Keep the original PNG if you may need another background, a larger crop, or another version later. Use a separate output filename so a batch conversion does not replace the only source copy.',
-          'When an image has already been saved as JPG several times, converting it to PNG only places current pixels in a lossless container. It does not undo earlier compression. If possible, return to the original source before making a new export. This matters for brand assets, diagrams, and photos that will be edited again.'
+          "When an image has already been saved as JPG several times, converting it to PNG only places current pixels in a lossless container. It does not undo earlier compression. If possible, return to the original source before making a new export. This matters for brand assets, diagrams, and photos that will be edited again.",
+          "JPEG also stores 8 bits per color channel, so a 16-bit PNG exported from a scanner or design tool loses some tonal precision on the way. In everyday photos the difference is rarely visible, but smooth gradients can show faint banding.",
         ]
       },
       {
@@ -1091,7 +1095,6 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'JPG often works well for a photo attached to a form, a newsletter image, or a page where broad compatibility matters. It may be a poor choice for a logo on a transparent header or a screenshot with fine interface text. Check the destination’s accepted formats and size requirements instead of assuming every website prefers JPEG.',
           'Once the file passes those checks, add it to the upload or page and view it in context. A white background can look clean on a white page but stand out on a gray card. Confirm that colors, crop, and scale remain sensible beside neighboring content, then store the final export separately from the original PNG.',
-          "The tool starts JPG encoding at quality 90 and lets you adjust quality and the background for transparent areas. For a small batch, convert one representative photo first and compare its output size before processing the rest. An image with fine grain may remain relatively large at the same setting as a smooth product photo. If every output is still over a form's limit, resize a copy to the dimensions the form accepts, then export again. Do not rely on renaming an extension or repeatedly recompressing an already compressed JPG. Keep the original PNG as the source, particularly when the transparent outline or crisp lettering may need another background later."
         ]
       }
     ]
@@ -1105,6 +1108,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/png-to-webp-format.webp',
     imageAlt: 'Close-up of a circuit board, a detailed image to turn from PNG into WebP',
     publishedAt: '2026-11-24',
+    updatedAt: '2026-12-04',
     toolSlug: 'png-to-webp',
     toolCta: 'Convert PNG images to WebP',
     sections: [
@@ -1112,7 +1116,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Check the destination before changing formats',
         paragraphs: [
           'WebP is a practical output for many website images because it supports photographic compression and transparency. A PNG to WebP conversion can shrink an illustration or photo, but the result depends on the chosen mode and source. Before converting, check whether the website, editor, email system, or older desktop app can open WebP.',
-          'Current major browsers display WebP, but a workflow may include software that has not caught up. If the image is for a CMS, test one file in the actual upload flow. A browser preview proves that your browser can display it; it does not prove that every publishing tool, printer, or archive system accepts the format.'
+          "Current major browsers display WebP, but a workflow may include software that has not caught up. If the image is for a CMS, test one file in the actual upload flow. A browser preview proves that your browser can display it; it does not prove that every publishing tool, printer, or archive system accepts the format. WebP also caps images at 16,383 pixels on each side, so a very tall screenshot or a wide panorama may need resizing or splitting before it can be converted.",
         ]
       },
       {
@@ -1126,14 +1130,14 @@ export const blogPosts: BlogPost[] = [
         heading: 'Preserve transparency when the layout needs it',
         paragraphs: [
           'WebP supports transparent pixels, so a PNG logo can keep its see-through background after conversion. Check transparency against a checkerboard preview or a contrasting page color. White pixels in a logo are not the same as transparent pixels, and converting the file cannot turn an already white background into a cutout.',
-          'Look closely at semi-transparent edges around shadows, hair, or antialiased shapes. The alpha channel can remain present while lossy encoding changes color detail around its boundary. Place the new file on light and dark backgrounds if that is how people will use it. Keep the PNG if the edge treatment matters and WebP does not match.'
+          "Look closely at semi-transparent edges around shadows, hair, or antialiased shapes. The alpha channel can remain present while lossy encoding changes color detail around its boundary. Place the new file on light and dark backgrounds if that is how people will use it. Keep the PNG if the edge treatment matters and WebP does not match. A faint fringe that is invisible on white can stand out against a dark navigation bar, so test on the real page color.",
         ]
       },
       {
         heading: 'Compare the visual result and file size',
         paragraphs: [
           'A smaller file is useful only if it still serves its purpose. Compare the original and WebP at the dimensions used on the page, then inspect a close view of thin lines, type, faces, and gradients. At extreme zoom, even small differences can look severe. At a tiny preview, compression damage can disappear. Use the actual display size as your main test.',
-          'Stayput’s converter reports each output size and includes lossless and lossy choices. The saving is not fixed: a simple icon, noisy photo, and screenshot have different patterns. If lossless barely changes the file, try a moderate lossy setting only when the image can tolerate it. Record the quality used as a consistent starting point for the next batch.'
+          "Stayput’s converter reports each output size and includes lossless and lossy choices, with lossy mode starting at quality 85. The saving is not fixed: a simple icon, noisy photo, and screenshot have different patterns. If lossless barely changes the file, try a moderate lossy setting only when the image can tolerate it. Record the quality used as a consistent starting point for the next batch.",
         ]
       },
       {
@@ -1155,7 +1159,6 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'Give outputs a predictable suffix, such as `logo-web.webp` or `gallery-03.webp`, so the new format is easy to distinguish from its source. Open the downloaded file with the publishing platform and verify that it renders. A successful download does not catch every issue with color, orientation, or file handling in a separate service.',
           'If a recipient needs a PNG, keep a PNG copy available rather than converting the WebP back and forth. Every lossy conversion can add visible changes, and reversing the format does not recover source pixels. Choose the version that suits the next task and keep a clean source for future edits.',
-          'For a transparent logo, test the output over the actual page color instead of judging it against only a checkerboard. A faint fringe can be invisible against white and obvious against a dark navigation bar. For a photo, compare the WebP at its intended display size and check areas with fine texture. The converter begins at quality 85; try lossless output when a graphic needs exact pixels, then use lossy settings for photographic content that can tolerate small changes. Record the choice for files that belong together, but retain the PNG originals until the site has loaded the new assets successfully and the fallback workflow has been checked.'
         ]
       }
     ]
@@ -1169,13 +1172,14 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/heic-to-jpg-iphone.webp',
     imageAlt: 'Two people pointing at a laptop, sorting iPhone HEIC photos to convert to JPG',
     publishedAt: '2026-11-24',
+    updatedAt: '2026-12-04',
     toolSlug: 'heic-to-jpg',
     toolCta: 'Convert HEIC photos to JPG',
     sections: [
       {
         heading: 'Why a phone photo may arrive as HEIC',
         paragraphs: [
-          'iPhones can save still photos in HEIC, a format designed to store image data efficiently. That can make a photo library smaller than one that stores every picture as JPEG. The trouble appears when a form, older editor, or messaging workflow accepts JPG but does not recognize the HEIC file you selected.',
+          "iPhones can save still photos in HEIC, a format designed to store image data efficiently. That can make a photo library smaller than one that stores every picture as JPEG. The trouble appears when a form, older editor, or messaging workflow accepts JPG but does not recognize the HEIC file you selected. HEIC uses HEVC (H.265) compression, and Apple has said it can roughly halve file size compared with JPEG at similar quality.",
           'Check the actual extension and format before converting. Changing the filename from `.heic` to `.jpg` does not convert the image data. A receiving app may still report that it cannot open the file. A converter decodes HEIC and writes a new JPEG or PNG that the destination can read.'
         ]
       },
@@ -1190,7 +1194,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Prepare a group of photos before converting',
         paragraphs: [
           'For a large photo batch, make a copy of the originals first and put only intended images in a working folder. Rename files if the upload service sorts them alphabetically and order matters. Check dates and previews so you do not include screenshots, burst frames, or unrelated images by mistake.',
-          'Stayput accepts HEIC and HEIF files, supports multiple images, and can package outputs together. The HEIC decoder loads when the tool is first used, so the first conversion can take longer. Leave the tab open while it works. If a phone or older laptop runs low on memory, convert smaller groups instead of the entire camera roll.'
+          "Stayput accepts HEIC and HEIF files, supports multiple images, and can package outputs together. The HEIC decoder loads when the tool is first used, so the first conversion can take longer. Leave the tab open while it works. If a phone or older laptop runs low on memory, convert smaller groups instead of the entire camera roll. The ZIP holds the converted files only; albums and folders from the phone's photo library do not carry over.",
         ]
       },
       {
@@ -1204,7 +1208,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Balance quality with upload limits',
         paragraphs: [
           'Some upload forms reject files because they are too large, not because they are HEIC. Conversion may change byte size in either direction. Try the output in the form once, then inspect its size if the upload still fails. Resizing is a separate step and can help when the form sets maximum pixel dimensions as well as a megabyte limit.',
-          'Lowering JPG quality can reduce file size, but do not use the smallest setting blindly. Fine textures, hair, foliage, and printed text show compression damage sooner than plain areas. If the form has a firm size cap, make a test export and compare it at normal viewing size. Keep the original HEIC untouched for another version later.'
+          "The tool exports JPG at quality 90 by default, so a large original can still be over an attachment limit. Lowering JPG quality can reduce file size, but do not use the smallest setting blindly. Fine textures, hair, foliage, and printed text show compression damage sooner than plain areas. If the form has a firm size cap, make a test export and compare it at normal viewing size. Keep the original HEIC untouched for another version later.",
         ]
       },
       {
@@ -1219,7 +1223,6 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'Keep the original HEIC until the JPG has been delivered and accepted. It remains the best starting point if you need another size or a different quality setting. Store the converted file beside it with a suffix such as `-share.jpg`, or use a separate output folder so an archive does not mix formats without warning.',
           'The converter processes files in the browser and does not upload them to a conversion server. This can be convenient for personal photos, although the surrounding device and browser still matter. Use a trusted device, avoid leaving private images visible on a shared screen, and clear the working folder when you no longer need its temporary copies.',
-          "If an upload still rejects the converted image, read the form's message before adjusting anything. It may require a maximum width, a specific color profile, or a smaller byte size rather than a different extension. The HEIC tool outputs JPG at quality 90 by default, so a large original can still exceed an attachment limit. Convert a few files, open them, and confirm their names match the photos you meant to send. Live Photo motion does not travel in the still-image export, and a batch ZIP does not preserve the camera library's album structure. Keep those originals in the phone backup if that extra context matters."
         ]
       }
     ]
@@ -1233,6 +1236,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/image-metadata-exif.webp',
     imageAlt: 'Colorful code on a monitor, standing in for the hidden metadata inside an image file',
     publishedAt: '2026-11-24',
+    updatedAt: '2026-12-04',
     toolSlug: 'image-metadata-viewer',
     toolCta: 'Inspect image metadata in your browser',
     sections: [
@@ -1254,13 +1258,13 @@ export const blogPosts: BlogPost[] = [
         heading: 'Read dimensions and file type accurately',
         paragraphs: [
           'Pixel dimensions tell you how many pixels wide and tall an image is. Megapixels summarize that count, while the aspect ratio describes its shape. These details help decide whether a photo is large enough for a banner or whether a portrait fits a profile slot. Dimensions alone do not measure sharpness, color accuracy, or print quality.',
-          'Stayput compares the type reported by the browser with the type detected from file contents, and shows its size and last-modified time. A mismatch can indicate a misleading extension or a browser type label that differs from the detected data. Treat that warning as a reason to check the file, not proof that it is unsafe or corrupted.'
+          "The viewer accepts common raster formats, SVG, and HEIC, although decoding support can vary by browser. Stayput compares the type reported by the browser with the type detected from file contents, and shows its size and last-modified time. A mismatch can indicate a misleading extension or a browser type label that differs from the detected data. Treat that warning as a reason to check the file, not proof that it is unsafe or corrupted.",
         ]
       },
       {
         heading: 'Use color summaries as a quick check',
         paragraphs: [
-          'The image viewer samples decoded pixels to estimate average and dominant colors and whether any pixels are transparent. That summary can help spot an unexpected white background, a palette shift, or an image that is mostly transparent. It is a compact description of sampled colors, not a full color profile or a replacement for a calibrated editing display.',
+          "The image viewer samples a reduced copy of the decoded pixels to estimate average and dominant colors and whether any pixels are transparent. That summary can help spot an unexpected white background, a palette shift, or an image that is mostly transparent. It is a compact description of sampled colors, not a full color profile or a replacement for a calibrated editing display.",
           'The browser does not expose every technical property for every image format. Bit depth and embedded color profiles are not shown for most formats in this tool. If the image will be used for print or color-critical design, inspect it in software that can report those properties and manage color profiles. A dominant-color swatch cannot tell you whether the display is calibrated.'
         ]
       },
@@ -1268,7 +1272,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Remove metadata with a clean copy',
         paragraphs: [
           'The tool can create a copy without metadata it reads by decoding the picture and re-encoding its pixels. The original file stays separate, so you can preserve it and download a cleaned version for sharing. This is different from editing the original in place, and the output should be treated as a new image file.',
-          'Re-encoding can change file size and image quality. PNG is written without lossy compression, while JPEG and WebP output can be recompressed. The viewer uses a high quality setting for lossy outputs, but that does not make the process identical to copying source bytes. Compare the cleaned copy if image fidelity matters.'
+          "Re-encoding can change file size and image quality. PNG is written without lossy compression, while JPEG and WebP output can be recompressed. The viewer uses a high quality setting for lossy outputs, but that does not make the process identical to copying source bytes. Compare the cleaned copy if image fidelity matters. Re-encoding can also drop an embedded color profile, so keep the original when its exact bytes or profile matter.",
         ]
       },
       {
@@ -1283,7 +1287,6 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'Before sending a personal photo, inspect location coordinates, date fields, and camera information. If they are not needed, download a clean copy and open it to confirm that the image still looks right. Use a descriptive filename for the shared version so it is not confused with the full-resolution original in your archive.',
           'Stayput reads the image in your browser and does not send it to a metadata service. Large files can still use memory while decoding and analyzing pixels. If a panorama or high-resolution image is slow, try it on a device with more available memory. For important records, keep the unmodified original secure and note which version you shared.',
-          'The viewer accepts common raster images, SVG, and HEIC files, but decoding support can vary with the browser and source. It reads a selected set of EXIF fields, including GPS when present, and samples a reduced copy of the pixels for color analysis. The color swatches are a summary rather than a pixel-by-pixel inventory. When you use Download without metadata, open the resulting file and inspect it again if a particular standard field must be absent. The operation re-encodes image pixels, so retain the original when you need its exact bytes, embedded profile, or editing history. A clean copy is a sharing version, not a certificate that every hidden or visual identifier has been removed.'
         ]
       }
     ]
@@ -1297,6 +1300,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/svg-optimizer-vector.webp',
     imageAlt: 'Laptop showing code in a dark editor, where SVG markup is optimized for the web',
     publishedAt: '2026-11-25',
+    updatedAt: '2026-12-04',
     toolSlug: 'svg-optimizer',
     toolCta: 'Optimize an SVG in your browser',
     sections: [
@@ -1317,7 +1321,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'Tune decimal precision with the artwork in view',
         paragraphs: [
-          'SVG paths often use decimal coordinates to position points. Lower precision rounds those values and can shorten the file, but curves may shift slightly when the rounding is too aggressive. A simple geometric icon can tolerate fewer decimals than a detailed illustration with thin lines and tightly fitted shapes.',
+          "SVG paths often use decimal coordinates to position points. Lower precision rounds those values and can shorten the file, but curves may shift slightly when the rounding is too aggressive. A simple geometric icon can tolerate fewer decimals than a detailed illustration with thin lines and tightly fitted shapes. For scale: in a 24-unit icon drawn at 24 pixels, two decimal places position points to a hundredth of a pixel, which is far finer than a screen can show.",
           'Stayput lets you adjust precision from zero through eight decimal places, compare source and optimized previews, and see their byte sizes. Begin with the default precision of three. If curves or alignments look different, raise it and compare again. Use the same zoom and background for both previews so a small visual change is easier to spot.'
         ]
       },
@@ -1338,7 +1342,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'Keep an untouched source and a clear output name',
         paragraphs: [
-          'Save an optimized file as a separate version, such as `brand-mark.min.svg`, instead of overwriting your design source. The original is easier to edit and gives you a recovery point if an optimization setting removes something important. For a team, keep the source and delivery file together with a short note about the intended use.',
+          "Save an optimized file as a separate version, such as `brand-mark.min.svg`, instead of overwriting your design source. The original is easier to edit and gives you a recovery point if an optimization setting removes something important. For a team, keep the source and delivery file together with a short note about the intended use. Include the precision and options you used, so someone else can rebuild the same output later.",
           'A file can grow after optimization if pretty printing or a setting adds markup. Compare the displayed original and optimized byte counts before deciding which one to keep. For a tiny icon, a few bytes may not affect a page meaningfully. Avoid spending time on a less important file while larger image assets remain unreviewed.'
         ]
       },
@@ -1347,7 +1351,6 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'An SVG can contain more than shapes. It may include links, metadata, or active content. Stayput renders its previews as images so scripts do not run in those preview elements, but the optimized download is not a security sanitizer. Do not assume that a smaller SVG is safe to paste into an HTML document or accept from an untrusted source.',
           'If you need to use SVG from outside your team, follow the sanitization and content-security rules for your application. Review the file, remove content your workflow does not allow, and use a trusted SVG sanitizer when that is the requirement. Optimization is meant to reduce file markup, not to inspect every possible security property.',
-          'A practical handoff is to keep the design export unchanged, create an optimized copy, and test that copy in its final location. The controls include precision from zero to eight decimal places, multiple passes, viewBox handling, optional dimension removal, and pretty printing. Try only one change at a time when comparing a rendering problem. If the file gets larger, that is still a valid result of the selected settings, not a reason to trust it blindly. Check the original and output byte counts, save the version that behaves correctly, and keep enough context for another designer to reproduce the choice. This helps with logos used in several sizes, where removing dimensions or rounding paths can affect a particular embed.'
         ]
       }
     ]
@@ -1361,6 +1364,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/pdf-remove-pages.webp',
     imageAlt: 'Coworkers around a table with laptops, reviewing which pages to remove from a PDF',
     publishedAt: '2026-11-25',
+    updatedAt: '2026-12-04',
     toolSlug: 'pdf-page-remover',
     toolCta: 'Remove pages from a PDF',
     sections: [
@@ -1375,7 +1379,8 @@ export const blogPosts: BlogPost[] = [
         heading: 'Use thumbnails to confirm each selection',
         paragraphs: [
           'Add the PDF and inspect the page previews before marking anything. Click a thumbnail to mark it for removal; marked pages are crossed out, and clicking again clears that choice. Page numbers appear below the previews. This visual confirmation is useful when a file contains covers, blank backs, or similar-looking pages.',
-          'The tool provides select-all and clear-selection controls, but it does not export a zero-page PDF. If every page is marked, unmark at least one before downloading. The remaining and removed counts help catch an accidental selection, but they cannot tell whether the retained pages are the ones you intended.'
+          'The tool provides select-all and clear-selection controls, but it does not export a zero-page PDF. If every page is marked, unmark at least one before downloading. The remaining and removed counts help catch an accidental selection, but they cannot tell whether the retained pages are the ones you intended.',
+          "In a scanned packet, a blank page is often the back of a single-sided sheet that went through a duplex scanner. Removing those is the most common cleanup, but check each one at full size first. Faint handwriting, a light stamp, or a page number can look blank in a small thumbnail.",
         ]
       },
       {
@@ -1411,7 +1416,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'Stayput’s PDF Page Remover previews pages locally in the browser, lets you select which ones to remove, and downloads the retained pages as a separate PDF. The original remains on your device. This is a straightforward option when you need to omit a few pages without installing desktop editing software.',
           'The browser still needs memory for the PDF and its page previews. A large document may take longer to open or export, particularly on a phone. Keep the tab active while it works, and split a large job into smaller files only if that fits the document’s purpose. Always open the result before sending it.',
-          "A simple audit trail can prevent confusion later: record the source filename, page numbers removed, and name of the exported copy. This is useful for expense packets, training handouts, and internal reports where a colleague may need to know why the document has fewer pages. Do not alter an official or signed record if your organization expects the original to remain complete. The export must contain at least one page, and the tool does not rewrite a table of contents or printed references after a page is removed. If you must update those references, make the correction in the document's source file or a separate PDF editor, then compare the packet with its recipient's requirements."
+          "For packets other people will handle, such as expense claims or training handouts, keep a short note of the source filename, the pages you removed, and the name of the exported copy. A colleague who notices the missing pages can then see what changed and why.",
         ]
       }
     ]
@@ -1425,13 +1430,14 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/pdf-rotate-pages.webp',
     imageAlt: 'Three people laughing at a table with laptops while fixing sideways PDF pages',
     publishedAt: '2026-11-25',
+    updatedAt: '2026-12-04',
     toolSlug: 'pdf-page-rotator',
     toolCta: 'Rotate PDF pages in your browser',
     sections: [
       {
         heading: 'Find the pages that need turning',
         paragraphs: [
-          'A scanned packet can mix portrait pages with a landscape chart or a receipt that was fed sideways. Open the PDF and identify the affected page numbers before changing anything. Use the thumbnail preview to tell whether one page is wrong or whether a whole group needs the same correction.',
+          "A scanned packet can mix portrait pages with a landscape chart or a receipt that was fed sideways. Open the PDF and identify the affected page numbers before changing anything. Use the thumbnail preview to tell whether one page is wrong or whether a whole group needs the same correction. Scanners with automatic document feeders are a common source, since one sheet inserted the wrong way round comes out upside down.",
           'Rotation can be added to one page, several selected pages, or the whole file. In Stayput’s rotator, no selection means the rotation buttons target every page. Selecting thumbnails narrows the target set. Check the selection label before pressing a rotation control so an accidental click does not turn the entire document.'
         ]
       },
@@ -1445,7 +1451,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'Rotate pages without flattening the document',
         paragraphs: [
-          'PDF page rotation is stored as a page property. Stayput updates that rotation value instead of drawing the page into a new bitmap. Text can remain selectable, and the operation does not intentionally reduce the resolution of scanned artwork. The rotation changes how a conforming viewer displays the page.',
+          "PDF page rotation is stored as a page property. Stayput updates that rotation value instead of drawing the page into a new bitmap. Text can remain selectable, and the operation does not intentionally reduce the resolution of scanned artwork. The rotation changes how a conforming viewer displays the page. In the file this is the page's `/Rotate` entry, which only accepts multiples of 90 degrees. That is why PDF readers and this tool offer quarter turns and nothing finer.",
           'A scanned page is already an image inside its PDF, so selectable text depends on whether the source has an OCR text layer. Rotating the page does not create searchable text or improve a blurry scan. After export, try selecting text if that mattered in the original, and inspect small print at a comfortable zoom.'
         ]
       },
@@ -1475,7 +1481,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'A page that needs cropping, deskewing, OCR, redaction, or text editing requires more than a rotation flag. A PDF page rotator only changes the selected pages’ orientation in the document. For a skewed scan, use a scanning application or image editor and keep a copy of the original evidence before changing it.',
           'Stayput handles ordinary PDF files locally in the browser. Encrypted files that require a password cannot be edited through the tool, and damaged PDFs may fail to load. If the document is important, avoid trying random repair services with sensitive material. Use an approved PDF application and confirm the revised file before distributing it.',
-          "Before rotating a long file, turn one page and export a test copy. Verify that the new orientation appears in the reader used by your team and that text remains selectable wherever it was selectable in the source. Rotation accumulates in 90-degree increments, so pressing the same direction twice is a half turn and pressing it four times returns the page to its starting orientation. If a thumbnail has an existing rotation, the tool adds to that setting rather than changing the page's scanned pixels. That is usually right for orientation fixes, but a document with unusual page-level settings deserves a quick comparison before you rotate every page."
+          "On a long file, rotate one page and export a test copy before turning the rest, then check it in the reader your team uses. If a page already has a stored rotation, the tool adds to that value, so four quarter turns in the same direction bring a page back to where it started.",
         ]
       }
     ]
@@ -1489,6 +1495,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/pdf-to-images-export.webp',
     imageAlt: 'Hands on a laptop keyboard above a tablet, converting PDF pages into images',
     publishedAt: '2026-11-25',
+    updatedAt: '2026-12-04',
     toolSlug: 'pdf-to-images',
     toolCta: 'Convert PDF pages to images',
     sections: [
@@ -1539,7 +1546,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'Stayput renders PDF pages with PDF.js in your browser, supports selected page ranges, and exports PNG or JPG. You can choose a supported DPI, adjust JPG quality, stop a long conversion, and download several finished pages as a ZIP. Files are processed locally rather than uploaded to a remote converter.',
           'The browser and device still impose limits on canvas dimensions and available memory. A large file, high DPI, or a long page range can take time. If the tab becomes slow, stop the job and retry a smaller range at lower resolution. Keep the browser open until the downloads finish, then check each file before replacing your source document.',
-          "A consistent filename makes a ZIP of page images much easier to use. The tool names exports with the source document's base name and a page number padded to the document's page-count width, then adds `.png` or `.jpg`. If only one page is selected, download that image directly; several results can be grouped into a ZIP. Keep the page number attached when sharing a selection so the recipient can relate an image back to the PDF. For an image that must remain searchable or accessible, send the PDF as well or run OCR separately. Rendering captures appearance only, and a high-resolution export can be much larger than the original compressed document."
+          "Exported files are named after the source document with a page number padded to the width of the page count, such as `report-page-07.png`, so they sort correctly in a file manager. A single selected page downloads directly; several pages can go into a ZIP. At high DPI, expect the images to be larger than the PDF, because the PDF stored its text and vector shapes compactly.",
         ]
       }
     ]
@@ -1553,6 +1560,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/images-to-pdf-scans.webp',
     imageAlt: 'Half-open laptop glowing on a dark desk, used to turn a set of images into a PDF',
     publishedAt: '2026-11-26',
+    updatedAt: '2026-12-04',
     toolSlug: 'images-to-pdf',
     toolCta: 'Combine images into a PDF',
     sections: [
@@ -1595,7 +1603,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Inspect the exported PDF before sending',
         paragraphs: [
           'Open the downloaded PDF in a reader and scroll through every page. Check for sideways photos, a crop at the edges, unreadable writing, and unexpected blank sheets. The tool reports the page count and PDF size after creation, but those numbers do not replace a visual review.',
-          'Try printing one page if paper output matters. Margins and image placement can look different on a screen than on a printer with non-printable edges. Zoom in on small receipts and handwritten notes, and make sure any text can be read at the scale the page will be printed or viewed.'
+          "Try printing one page if paper output matters. Margins and image placement can look different on a screen than on a printer with non-printable edges. Zoom in on small receipts and handwritten notes, and make sure any text can be read at the scale the page will be printed or viewed. Most office printers cannot print to the very edge of the sheet, so a page with no margin may lose a few millimeters on each side.",
         ]
       },
       {
@@ -1603,7 +1611,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'The generated PDF is a new file; it does not remove or edit the images you added. Keep those originals if you may need to change page order, choose a different paper size, or create a higher-resolution document later. Store the PDF under a name that identifies the packet and date.',
           'Stayput processes the images in the browser and does not upload them to a conversion service. The browser still needs memory while preparing each page. Very large photos or a long batch may take longer, particularly on a phone. If the job fails, reduce the batch size or resize copies and retain the full-resolution originals.',
-          'For a mixed collection, Auto orientation lets landscape photos use landscape sheets and portrait scans use portrait sheets. That is convenient for viewing, but it may not suit a printer or a submission that requires every page to be the same size. WebP is accepted, then converted to PNG for embedding; JPG and PNG are embedded directly. This difference can affect file size, especially for a large set of WebP photographs. Check the resulting PDF size before emailing it, and compress a copy only if the recipient has a limit. The layout fits each image inside its page and does not stretch it to fill every corner, so margins and unused space may be visible by design.'
+          "Check the PDF size before you email it. A packet of full-resolution phone photos can pass a 20 or 25 MB attachment limit quickly, and WebP sources grow when they are converted to PNG for embedding. If the recipient has a limit, compress a copy with a PDF compressor or resize the photos first, and keep the full version.",
         ]
       }
     ]
@@ -1617,6 +1625,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/pdf-metadata-properties.webp',
     imageAlt: 'Overhead view of laptops, phones and notebooks on a desk, for checking PDF metadata and properties',
     publishedAt: '2026-11-26',
+    updatedAt: '2026-12-04',
     toolSlug: 'pdf-metadata-viewer',
     toolCta: 'View PDF metadata in your browser',
     sections: [
@@ -1624,7 +1633,8 @@ export const blogPosts: BlogPost[] = [
         heading: 'What PDF metadata tells you',
         paragraphs: [
           'A PDF can include document properties such as title, author, subject, keywords, creation date, and modification date. It may also name the application that created or last produced the file. These fields help organize a library or troubleshoot a document, but they are entered by software or a person and are not independently verified facts.',
-          'Metadata is separate from the visible pages. A file can show a current title in its document properties while the first page still carries an outdated heading. Inspect both before sharing. The PDF’s appearance and its stored properties are two different views of the document, and neither automatically corrects the other.'
+          "Metadata is separate from the visible pages. A file can show a current title in its document properties while the first page still carries an outdated heading. Inspect both before sharing. The PDF’s appearance and its stored properties are two different views of the document, and neither automatically corrects the other.",
+          "Many PDFs carry these fields twice: once in the classic Info dictionary and again in an XML block called XMP. Editing software does not always keep the two in sync, which is why two readers can show different titles for the same file.",
         ]
       },
       {
@@ -1645,13 +1655,14 @@ export const blogPosts: BlogPost[] = [
         heading: 'Treat dates and author names as clues',
         paragraphs: [
           'Creation and modification dates can help identify which export is newer, especially when several similarly named versions exist. However, copying or re-saving a PDF can update metadata, and a device clock can be wrong. Use dates as clues alongside the file’s source and content, not as proof of when a document was signed or sent.',
+          "Inside the file, dates are stored as text such as `D:20240315093000+05'30'`, which includes a time zone offset when the software records one. The viewer shows them as readable dates. If the offset is missing, the original time zone is unknown, and the same date can look hours apart on two computers.",
           'Author and creator values may be missing, generic, or inherited from a template. A producer field names PDF software, not necessarily the person who wrote the document. If an unknown value appears, it can reflect the export path rather than a hidden editor. Verify authorship through an appropriate record or signature process.'
         ]
       },
       {
         heading: 'Clear standard fields when you need a clean copy',
         paragraphs: [
-          'Stayput can create a copy with standard Info dictionary fields cleared and the XMP metadata stream removed. It does not edit the source file. Download the cleaned version separately and inspect its properties before replacing or sending anything. The output may still contain details in custom metadata streams or in the visible document itself.',
+          "Stayput can create a copy with the standard Info fields (title, author, subject, keywords, creator, and producer) blanked and the XMP metadata stream removed. The option is disabled for encrypted PDFs, because changing their properties needs an editable file. It does not edit the source file. Download the cleaned version separately and inspect its properties before replacing or sending anything. The output may still contain details in custom metadata streams or in the visible document itself.",
           'Metadata removal is different from redaction. Clearing a title or author field does not cover names, account numbers, or comments printed on a page. Use a proper redaction workflow for visible sensitive content and verify the result by searching or copying text from the exported document.'
         ]
       },
@@ -1667,7 +1678,6 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'Before sending a document, check the displayed title, author, date, and page count. If metadata should be cleared, download a clean copy, reopen it in a PDF reader, and confirm the standard fields are blank. Also read the visible pages for personal details that metadata removal cannot touch.',
           'The viewer reads PDF bytes in your browser rather than sending them to an online metadata service. Keep the original in a secure folder if it is a record, and use a distinct filename for the version you share. A quick properties check can catch an old template name or unexpected author field before it travels with the document.',
-          "The clean-copy action is disabled when the PDF is marked encrypted because editing its document properties requires an editable file. When the copy succeeds, the tool blanks standard title, author, subject, keywords, creator, and producer fields and removes the XMP stream it handles. Reopen the output and check the same fields rather than assuming that a download means every property is gone. Custom streams, attachments, annotations, and visible page content can require a different inspection workflow. If the PDF is part of a records process, preserve an untouched copy and follow your organization's approved retention rules before changing or distributing a cleaned version."
         ]
       }
     ]
@@ -1681,6 +1691,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/remove-duplicate-lines.webp',
     imageAlt: 'Laptop showing code on a bright desk, where repeated lines are removed from a list',
     publishedAt: '2026-11-26',
+    updatedAt: '2026-12-04',
     toolSlug: 'remove-duplicate-lines',
     toolCta: 'Remove duplicate lines in your browser',
     sections: [
@@ -1695,7 +1706,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Choose whether letter case matters',
         paragraphs: [
           'Case-sensitive matching treats `Oak` and `oak` as separate lines. Turning the option off treats them as equivalent for duplicate checking, so the first version encountered remains. This can be helpful for names or tags that should ignore capitalization, but it may combine identifiers where uppercase and lowercase have different meanings.',
-          'Think about the system that will receive the list. A set of human-readable labels may be case-insensitive, while a password, file path, or code token may not be. Check a small sample with both forms before processing a long list, and keep the case-sensitive setting enabled when the destination distinguishes them.'
+          "Think about the system that will receive the list. A set of human-readable labels may be case-insensitive, while a password, file path, or code token may not be. Check a small sample with both forms before processing a long list, and keep the case-sensitive setting enabled when the destination distinguishes them. Email addresses are a common example. Most mail systems treat `Ana@Example.com` and `ana@example.com` as the same mailbox, so turning case sensitivity off suits an email list.",
         ]
       },
       {
@@ -1731,7 +1742,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'The duplicate-line tool processes the text in the browser and gives you a copyable result. It does not upload pasted text to a cleanup service. This is convenient for a quick list, but it does not replace a database constraint or a repeatable import rule when duplicates can arrive again later.',
           'Paste only the material you need, confirm the matching options, and copy the output after checking the counts. Keep a saved source when the input is sensitive or must be auditable. For very long files, a local text editor or a data-processing script may offer more control over encoding and line-ending rules.',
-          'Before cleaning a large list, try a short sample that includes the edge cases you care about: a repeated blank, a line with a trailing space, and two entries with different capitalization. Confirm which one remains and whether its surrounding whitespace is preserved under your selected settings. The tool reports the number of entries kept and removed, but it does not show a change history for each line. If you need to explain every deletion, compare the original and result in a diff tool or save a separate list of source records. That matters when deduplication affects inventory, customer records, or any list where a similar-looking entry could still represent a distinct account.'
+          "Before cleaning a large list, run a short sample with the awkward cases in it: a repeated blank line, a line with a trailing space, and two entries that differ only in capitalization. The counts show how many lines were kept and removed, but not which ones. If you need to account for each deletion, compare the input and output in a diff checker.",
         ]
       }
     ]
@@ -1815,13 +1826,14 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/base64-encode-decode.webp',
     imageAlt: 'Earth at night from space with city lights, header image for a guide to encoding and decoding Base64 text',
     publishedAt: '2026-11-27',
+    updatedAt: '2026-12-04',
     toolSlug: 'base64-encoder-decoder',
     toolCta: 'Encode or decode Base64 text',
     sections: [
       {
         heading: 'Use Base64 when bytes need a text representation',
         paragraphs: [
-          'Base64 represents binary bytes with a set of printable characters. It is often used in data URLs, email formats, and text-based configuration where raw bytes are inconvenient. Encoding changes how data is written, not what access someone has to it. Anyone with the string can decode it.',
+          "Base64 represents binary bytes with a set of printable characters. It is often used in data URLs, email formats, and text-based configuration where raw bytes are inconvenient. Encoding changes how data is written, not what access someone has to it. Anyone with the string can decode it. The scheme comes from email, where MIME used it to carry attachments through systems built for plain 7-bit text.",
           'Stayput’s Base64 tool works with text and encodes it as UTF-8 before converting the bytes. That means words outside the English alphabet and emoji can survive an encode-then-decode round trip. A Base64 string is not a hash, password, or encrypted secret; it is a reversible representation.'
         ]
       },
@@ -1836,36 +1848,35 @@ export const blogPosts: BlogPost[] = [
         heading: 'Use the URL-safe option for the right context',
         paragraphs: [
           'Standard Base64 uses plus and slash characters, and commonly adds equals signs as padding. Those characters can be awkward inside a URL or filename. The URL-safe variant replaces plus with hyphen and slash with underscore, and the encoder omits trailing padding.',
-          'Choose URL-safe encoding when the receiving service expects that variant. Do not assume every system accepts it in place of standard Base64. The decoder accepts URL-safe characters and can restore omitted padding, but the service you send the value to may require a particular form. Follow its specification and avoid modifying the output manually.'
+          "Choose URL-safe encoding when the receiving service expects that variant. Do not assume every system accepts it in place of standard Base64. The decoder accepts URL-safe characters and can restore omitted padding, but the service you send the value to may require a particular form. Follow its specification and avoid modifying the output manually. JSON Web Tokens are a place you will meet this form often: they use the URL-safe alphabet with the padding removed.",
         ]
       },
       {
         heading: 'Decode carefully and read errors as clues',
         paragraphs: [
-          'Paste the encoded value and switch to Decode to recover its text. The tool ignores whitespace, accepts standard and URL-safe characters, and restores padding when the input length allows it. Invalid symbols or impossible lengths produce an error instead of a guessed result.',
+          "Paste the encoded value and switch to Decode to recover its text. The tool ignores whitespace, accepts standard and URL-safe characters, and restores padding when the input length allows it. Invalid symbols or impossible lengths produce an error instead of a guessed result. Padding also tells you how the data ended. One `=` means the last group held two bytes, and `==` means it held one.",
           'A failure can mean the text was copied incompletely, includes punctuation from a surrounding message, or represents binary bytes rather than UTF-8. Compare the original source and check for an omitted final section. Do not add padding at random; the decoder already handles valid unpadded forms and explains when its input is not valid.'
         ]
       },
       {
         heading: 'Remember that encoding adds size',
         paragraphs: [
-          'Base64 commonly uses about one-third more characters than the underlying bytes, plus any formatting around it. That overhead can be acceptable for a small value or an inline asset, but it is inefficient for a large image or file. Keep binary data in a binary format when the destination supports it.',
+          "Every 3 bytes become 4 characters, so a 30 KB image turns into about 40 KB of text before any line breaks. Base64 commonly uses about one-third more characters than the underlying bytes, plus any formatting around it. That overhead can be acceptable for a small value or an inline asset, but it is inefficient for a large image or file. Keep binary data in a binary format when the destination supports it.",
           'A data URI may add a media type and a prefix before the Base64 payload. The Stayput text converter returns the encoded text itself, not a file data URI builder. If you need an image embedded in HTML or CSS, use the image-to-Base64 tool, which offers data URI and markup formats for image input.'
         ]
       },
       {
         heading: 'Protect secrets even when conversion is local',
         paragraphs: [
-          'Because Base64 is reversible, it provides no confidentiality. Do not use it to hide an API key, password, or private message from someone who can read the encoded string. Encryption requires a cryptographic method with key management; changing a value into a different alphabet does not provide that protection.',
+          "Because Base64 is reversible, it provides no confidentiality. Do not use it to hide an API key, password, or private message from someone who can read the encoded string. Encryption requires a cryptographic method with key management; changing a value into a different alphabet does not provide that protection. A string made only of letters, digits, `+` and `/`, often ending in `=`, is easy to recognize as Base64, and anyone who spots it can decode it in seconds.",
           'The converter runs in your browser and does not upload pasted text, but keep your device and clipboard in mind. A copied secret can remain in clipboard history or be visible on a shared screen. Remove sensitive content from the page when you are finished and use an approved secret manager for credentials.'
         ]
       },
       {
         heading: 'Test the round trip before using the result',
         paragraphs: [
-          'For text you own, encode a short sample and decode it back. Compare punctuation, line breaks, accents, and emoji with the original. This simple test catches confusion between standard and URL-safe forms and confirms that the value is text rather than arbitrary binary data.',
+          "For text you own, encode a short sample and decode it back. Compare punctuation, line breaks, accents, and emoji with the original. This simple test catches confusion between standard and URL-safe forms and confirms that the value is text rather than arbitrary binary data. The swap control sends the output back through the opposite direction, so the check takes one click.",
           'When a server, API, or configuration file consumes the output, check its documented expectations for padding, line wrapping, and character set. A result can be valid Base64 and still be in the wrong place or form for that application. Treat the converter as a byte-to-text helper, then validate the integration in its real environment.',
-          'When copying Base64 from a log or documentation page, remove only surrounding punctuation that is not part of the encoded value. Whitespace is ignored by the decoder, but characters such as a period or colon can make the input invalid. The swap control lets you send an output back through the opposite direction for a quick check. For Unicode text, compare the decoded characters rather than their visual width; accented scripts and emoji can look different across fonts while still matching the original sequence. If the value comes from an API, confirm whether it expects standard padding or URL-safe unpadded form. Store the original data separately when the encoded value is part of a signed request or configuration.'
         ]
       }
     ]
@@ -1879,6 +1890,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/hash-generator-checksum.webp',
     imageAlt: 'Smiling man in a white T-shirt, header image for a guide to generating hashes for text and files',
     publishedAt: '2026-11-27',
+    updatedAt: '2026-12-04',
     toolSlug: 'hash-generator',
     toolCta: 'Generate a SHA hash in your browser',
     sections: [
@@ -1893,20 +1905,20 @@ export const blogPosts: BlogPost[] = [
         heading: 'Choose the algorithm the source specifies',
         paragraphs: [
           'Stayput computes SHA-1, SHA-256, SHA-384, and SHA-512 using the Web Crypto API. If a download page publishes a SHA-256 checksum, select the SHA-256 result for comparison. Using a different algorithm produces a different digest even when you start with the correct file.',
-          'SHA-1 remains useful for legacy checksums and non-security comparisons, but it is not appropriate for modern security-sensitive integrity decisions. Prefer SHA-256 or a stronger option supported by the publisher when the goal is to detect tampering. The tool does not include MD5, which Web Crypto does not provide.'
+          "SHA-1 remains useful for legacy checksums and non-security comparisons, but it is not appropriate for modern security-sensitive integrity decisions. Prefer SHA-256 or a stronger option supported by the publisher when the goal is to detect tampering. The tool does not include MD5, which Web Crypto does not provide. Researchers produced a practical SHA-1 collision in 2017, two different PDF files with the same digest, which is why it is no longer trusted for security.",
         ]
       },
       {
         heading: 'Hash the exact text or file bytes',
         paragraphs: [
-          'For text input, the tool encodes the characters as UTF-8 before hashing. Spaces, line endings, capitalization, and a final newline all change the bytes and therefore change the digest. If a value does not match, compare the exact text, including invisible whitespace, before suspecting the hash implementation.',
+          "For text input, the tool encodes the characters as UTF-8 before hashing. Spaces, line endings, capitalization, and a final newline all change the bytes and therefore change the digest. If a value does not match, compare the exact text, including invisible whitespace, before suspecting the hash implementation. Line endings are a frequent cause: the same text saved on Windows uses CRLF, while macOS and Linux use LF, so the digests differ.",
           'For a file, choose the original file rather than a screenshot, extracted copy, or file that was opened and saved by another application. Even a small metadata change alters the digest. A checksum comparison only works when both sides use the same byte sequence, not merely documents that look alike on screen.'
         ]
       },
       {
         heading: 'Compare against a published checksum',
         paragraphs: [
-          'Paste the expected checksum into the comparison field. Stayput checks it against the four displayed digests and marks the matching algorithm when one matches. It ignores spaces and letter case in the checksum text, which makes copied values easier to compare without changing the underlying digest.',
+          "Paste the expected checksum into the comparison field. Stayput checks it against the four displayed digests and marks the matching algorithm when one matches. It ignores spaces and letter case in the checksum text, which makes copied values easier to compare without changing the underlying digest. Record the algorithm next to any checksum you save. Length is a clue: SHA-1 digests are 40 hex characters, SHA-256 are 64, SHA-384 are 96, and SHA-512 are 128.",
           'Get the expected value from a source you trust, such as the project’s official release page or a signed manifest. If an attacker can change both the download and the checksum displayed beside it, a match does not establish authenticity. A digital signature or trusted channel provides stronger evidence about who published the file.'
         ]
       },
@@ -1921,7 +1933,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Know what a digest does not establish',
         paragraphs: [
           'A matching hash can show that two byte sequences are the same with overwhelming practical confidence for a strong algorithm. It does not scan for malware, validate a file’s contents, or prove that the original file was safe. A malicious file can have a perfectly valid hash.',
-          'Hash functions are also not password encryption. Password storage typically needs a deliberately slow, salted password-hashing scheme rather than a single SHA digest. Do not use this tool to store account passwords or to make a weak secret secure. Use an authentication system’s supported password hashing method.'
+          "Hash functions are also not password encryption. Password storage typically needs a deliberately slow, salted password-hashing scheme rather than a single SHA digest. Do not use this tool to store account passwords or to make a weak secret secure. Use an authentication system’s supported password hashing method. Schemes such as bcrypt, scrypt, and Argon2 are built for that job.",
         ]
       },
       {
@@ -1929,8 +1941,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'The hash tool reads text or a file in your browser and calculates the four digests without uploading the input. It can accept many file types, but the browser still reads the file into memory. Very large files may take time or fail depending on available memory and device capacity.',
           'For a large archive, hash one file at a time and wait for the results before selecting another. Stayput permits large inputs, but that does not mean every phone can handle a multi-gigabyte file comfortably. If the page reports an error, use a local desktop hashing utility or split the task without changing the file whose checksum you need.',
-          "For a release verification, copy the checksum from the publisher's official source and compare it with the digest for the exact downloaded file. Avoid opening and resaving the file before hashing because even a harmless metadata edit changes the byte sequence. The tool computes every supported algorithm and accepts an expected value with spaces or mixed letter case, but it cannot tell you whether the publisher's page was authentic. If the expected digest came through an untrusted message, find it independently. For a large file, wait for the calculation to complete before changing the input; the browser reads the full data, and available memory affects how smoothly the job runs. Keep a note of the algorithm with the digest.",
-          'A one-character change in a file should produce a different digest for each of these algorithms, so a checksum can flag accidental changes between copies. It does not explain what changed or identify the changed location. When you need a reviewable history, use a file comparison or version-control diff alongside the digest. For a text value, include any line ending or trailing newline that belongs to the source; hashing a pasted copy with one character missing will correctly produce another result.'
+          "Changing a single character in the input produces a completely different digest, so a checksum flags accidental changes between copies. It cannot tell you what changed or where. For that, compare the two files with a diff tool or check their history in version control.",
         ]
       }
     ]
@@ -1944,6 +1955,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/css-minifier-code.webp',
     imageAlt: 'Woman in glasses and a grey hoodie against a blue wall, header image for a guide to minifying CSS',
     publishedAt: '2026-11-27',
+    updatedAt: '2026-12-04',
     toolSlug: 'css-minifier',
     toolCta: 'Minify CSS in your browser',
     sections: [
@@ -1958,7 +1970,7 @@ export const blogPosts: BlogPost[] = [
         heading: 'Know what the Stayput minifier changes',
         paragraphs: [
           'Stayput removes CSS comments and compresses whitespace around punctuation such as braces, commas, and combinators. It also removes a trailing semicolon before a closing brace and normalizes whitespace around `!important`. The page shows the original byte count, minified byte count, and a percentage saved.',
-          'This is a whitespace and comment minifier rather than a full CSS optimizer. It does not merge selectors, combine rules, rename classes, or rewrite property values. That narrower scope makes the output easier to compare with the source, but it may save less space than a project build tool with structural transformations.'
+          "This is a whitespace and comment minifier rather than a full CSS optimizer. It does not merge selectors, combine rules, rename classes, or rewrite property values. That narrower scope makes the output easier to compare with the source, but it may save less space than a project build tool with structural transformations. Tools such as cssnano or Lightning CSS go further, for example by shortening color values or merging duplicate rules.",
         ]
       },
       {
@@ -1972,20 +1984,20 @@ export const blogPosts: BlogPost[] = [
         heading: 'Keep modern CSS syntax in context',
         paragraphs: [
           'Nesting, custom properties, and `@layer` pass through without rule merging or value rewriting. Whitespace is still compacted, so read the output carefully if the stylesheet relies on a less common construct or a custom preprocessor convention. The minifier does not compile Sass, Less, or another language into browser CSS.',
-          'Run the result in the browsers and build pipeline you support. A stylesheet can be syntactically valid but fail because the target browser lacks a feature. Minification does not add prefixes, validate design tokens, or check whether a selector matches the intended page element.'
+          "Run the result in the browsers and build pipeline you support. A stylesheet can be syntactically valid but fail because the target browser lacks a feature. Minification does not add prefixes, validate design tokens, or check whether a selector matches the intended page element. Vendor prefixes already in the source stay as they are.",
         ]
       },
       {
         heading: 'Compare byte savings with the cost of review',
         paragraphs: [
-          'A small stylesheet may become only a few bytes smaller because there is little indentation or commenting to remove. A generated CSS file with many comments and line breaks may shrink more. The displayed saving is measured from the text in the browser, so it is a useful local comparison rather than a guarantee of total page-load performance.',
+          "A small stylesheet may become only a few bytes smaller because there is little indentation or commenting to remove. A generated CSS file with many comments and line breaks may shrink more. The displayed saving is measured from the text in the browser, so it is a useful local comparison rather than a guarantee of total page-load performance. In hand-written CSS, comments are often the biggest saving, since a license header or long section notes can be a large share of a small file.",
           'Transfer compression such as gzip or Brotli can reduce repeated whitespace and text patterns too. Minification may still lower the uncompressed asset size or fit a deployment limit, but compare the actual production response when performance is the goal. Network headers, caching, and image sizes can matter more than a modest CSS reduction.'
         ]
       },
       {
         heading: 'Test styles that depend on exact whitespace',
         paragraphs: [
-          'Most CSS whitespace is insignificant between tokens, but whitespace inside a string, URL, or custom property value can matter. Review custom values that are later consumed by another tool, and check selectors that use the descendant combinator. A space between selectors means something different from no space.',
+          "Most CSS whitespace is insignificant between tokens, but whitespace inside a string, URL, or custom property value can matter. Review custom values that are later consumed by another tool, and check selectors that use the descendant combinator. A space between selectors means something different from no space. For example, `.nav a` selects links inside `.nav`, while `.nav.a` selects one element that carries both classes.",
           'Open a page that uses the stylesheet and inspect the elements most likely to show a regression: navigation, responsive layouts, pseudo-element content, and custom properties. If the minified version behaves differently, restore the readable source and isolate the relevant rule before deploying.'
         ]
       },
@@ -1994,7 +2006,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'Paste CSS into the tool and copy the compact result when a one-time minification is enough. Stayput processes the text in the browser; it does not upload the stylesheet. For repeated releases, use a build step in version control so the minified file is reproducible and the source remains available to teammates.',
           'Name the output clearly and avoid replacing the only readable file. The result is a convenience for delivery, not a substitute for source control, testing, or a browser’s developer tools. Check the final stylesheet in the environment where it will be served and keep a rollback copy if it affects a live site.',
-          'Use the displayed size comparison as one signal, then check whether the stylesheet is already compressed by the server. Brotli or gzip can shrink text files during transfer, and browser caching can reduce repeat downloads. Minifying a one-time snippet may be enough, but a site build should normally regenerate its compact output from committed source. Copying a minified string back into the source makes code review harder and can create differences between local and deployed files. After replacing a stylesheet, inspect a page with the affected components and check the browser console for parsing errors. Keep the source map or readable stylesheet if your debugging process depends on mapping production CSS back to its original rules.'
+          "After replacing a stylesheet, open a page that uses it and check the browser console for CSS parse warnings. Avoid pasting minified output back into the source file, because it makes code review hard and the two versions drift apart. If your team debugs production styles, keep the readable file or a source map alongside the compact one.",
         ]
       }
     ]
@@ -2008,20 +2020,21 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/jwt-decoder-token.webp',
     imageAlt: 'Laptop showing an analytics dashboard, header image for a guide to decoding a JWT and reading its claims',
     publishedAt: '2026-11-28',
+    updatedAt: '2026-12-04',
     toolSlug: 'jwt-decoder',
     toolCta: 'Decode a JWT in your browser',
     sections: [
       {
         heading: 'Recognize the parts of a JWT',
         paragraphs: [
-          'A JSON Web Token commonly appears as three dot-separated segments: a header, a payload, and a signature. The first two segments are Base64URL-encoded JSON. Decoding them turns the encoded text into readable values, which is useful when inspecting a test token or tracing an authentication flow.',
+          "A JSON Web Token commonly appears as three dot-separated segments: a header, a payload, and a signature. The first two segments are Base64URL-encoded JSON. Decoding them turns the encoded text into readable values, which is useful when inspecting a test token or tracing an authentication flow. The header and payload usually begin with `eyJ`, because that is how the opening `{\"` of a JSON object looks after encoding.",
           'Encoding is not encryption. Anyone who has the token can usually read its header and payload, so claims should not contain secrets simply because they are inside a JWT. Treat the token as sensitive because a live bearer token may grant access even when its contents are visible.'
         ]
       },
       {
         heading: 'Read the header and payload separately',
         paragraphs: [
-          'The header often names an algorithm and token type, while the payload contains claims such as a subject or expiry. Stayput formats both JSON objects so their fields are easier to inspect. The decoder accepts an optional `Bearer` prefix and expects exactly three segments separated by dots.',
+          "The header often names an algorithm and token type, while the payload contains claims such as a subject or expiry. Stayput formats both JSON objects so their fields are easier to inspect. The decoder accepts an optional `Bearer` prefix and expects exactly three segments separated by dots. Registered claim names are deliberately short: `iss` is the issuer, `sub` the subject, `aud` the audience, and `jti` a unique token ID.",
           'A token with malformed Base64URL data or invalid JSON produces an error. The tool also expects the header and payload to be objects. If a token came from a log, check whether quotes, punctuation, or line wrapping were included when you copied it.'
         ]
       },
@@ -2029,28 +2042,28 @@ export const blogPosts: BlogPost[] = [
         heading: 'Understand the time claims',
         paragraphs: [
           'The decoder recognizes numeric `exp`, `iat`, and `nbf` claims. It displays their dates and reports whether an `exp` value is in the past. JWT time claims are expressed as seconds since the Unix epoch, so they are converted to dates for a quick inspection.',
-          'An expiry display is only a reading of the numeric claim. It does not account for a service’s clock tolerance, revocation list, issuer rules, or audience checks. A token can be inside its claimed time window and still be rejected. Ask the application that issued it how its validation policy works.'
+          "An expiry display is only a reading of the numeric claim. It does not account for a service’s clock tolerance, revocation list, issuer rules, or audience checks. A token can be inside its claimed time window and still be rejected. Ask the application that issued it how its validation policy works. The expired label also uses your device's clock, so a wrong system time gives a wrong answer.",
         ]
       },
       {
         heading: 'Decoding does not verify a signature',
         paragraphs: [
           'Stayput does not verify JWT signatures. The page can show a signature segment, but it does not possess the trusted key or perform the cryptographic validation needed to determine whether the token was signed correctly. A decoded payload is not proof that its claims came from a trusted issuer.',
-          'A server must validate the signature and relevant claims using a trusted configuration. Depending on the application, it may also check issuer, audience, expiry, allowed algorithms, and revocation. Never grant access based on a token just because its JSON looks reasonable in a decoder.'
+          "A server must validate the signature and relevant claims using a trusted configuration. Depending on the application, it may also check issuer, audience, expiry, allowed algorithms, and revocation. Never grant access based on a token just because its JSON looks reasonable in a decoder. The allowed algorithms should be a fixed list in the server configuration, never whatever the token's header asks for.",
         ]
       },
       {
         heading: 'Use example tokens while learning',
         paragraphs: [
           'For a first inspection, use a sample token from documentation or a development environment. Check how a known claim appears and confirm the units used by the service. When comparing two tokens, note that a changed claim alters the payload segment and the signature should also change when the token is signed.',
-          'If a token has an empty signature segment, the decoder flags it as unsigned. Some systems support special unsigned forms for limited purposes, but application servers should apply a deliberate policy. Do not copy an unsigned example into a live configuration without understanding why it is accepted.'
+          "If a token has an empty signature segment, the decoder flags it as unsigned. Some systems support special unsigned forms for limited purposes, but application servers should apply a deliberate policy. Do not copy an unsigned example into a live configuration without understanding why it is accepted. This is the `alg: none` form, and servers that accepted it by accident have suffered real authentication bypasses.",
         ]
       },
       {
         heading: 'Handle production tokens with care',
         paragraphs: [
           'The tool processes pasted text locally in the browser, but a production token is still a credential. Avoid pasting it into a shared screen, a public computer, or a service you do not trust. If you have exposed a live token, follow the issuer’s process for revoking or rotating it rather than assuming that closing the tab invalidates it.',
-          'Clear the input when finished and avoid saving a page screenshot that contains the payload. A token may include user identifiers or internal roles even when it contains no password. Keep the token out of issue reports and chat transcripts unless your team has an approved redaction process.'
+          "Clear the input when finished and avoid saving a page screenshot that contains the payload. A token may include user identifiers or internal roles even when it contains no password. Keep the token out of issue reports and chat transcripts unless your team has an approved redaction process. If a token must appear in a log, masking the signature segment stops it from being replayed, because the token is useless without it.",
         ]
       },
       {
@@ -2058,8 +2071,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'A local decoder is handy for checking whether a test token contains the claim your application expects, whether the expiry is in seconds, and whether the header names the expected algorithm. These observations can narrow a debugging question before you inspect the server’s authentication logs.',
           'The next step is a real verification test in the application or a trusted JWT library configured with the correct keys. Check both valid and invalid cases, including expired and wrong-audience tokens. A readable payload is a debugging clue, not an authorization decision.',
-          "When troubleshooting, compare the decoded test token with the claims your application expects, then test the same case through the server's verifier. Check the algorithm against the server's allowlist and confirm that issuer and audience values match the service configuration. The browser tool only parses the first two segments as Base64URL JSON objects and displays the third segment; it does not use a secret or public key. An expiry shown in the page is based on the local clock and the numeric `exp` claim, not on server clock tolerance. Use generated development tokens for examples. If you pasted a live bearer token into an environment you do not control, follow your team's revocation procedure.",
-          'A readable claim can still be misleading if its name or value has a different meaning in the application. For example, a role field might be informational while a separate permission check controls access. Use the decoder to understand the shape of a development token, then follow the code that validates and consumes those claims. The page shows numeric time claims as dates and reports whether `exp` has passed on the current clock; it does not decide which user should be allowed into a system. Keep authorization tests in the server-side application.'
+          "A readable claim can still mislead. A `role` field might be informational while a separate permission check controls access, so read the code that consumes a claim before drawing conclusions from its name.",
         ]
       }
     ]
@@ -2073,6 +2085,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/password-generator-security.webp',
     imageAlt: 'Black and white photo of people working at laptops, header image for a guide to creating strong random passwords',
     publishedAt: '2026-11-28',
+    updatedAt: '2026-12-04',
     toolSlug: 'password-generator',
     toolCta: 'Generate a random password',
     sections: [
@@ -2087,20 +2100,21 @@ export const blogPosts: BlogPost[] = [
         heading: 'Choose character groups for compatibility',
         paragraphs: [
           'Using several character groups increases the pool from which each character can be selected. The tool can include lowercase, uppercase, numbers, and symbols, and it can avoid look-alike characters such as `O`, `0`, `l`, and `1`. Excluding them can make a password easier to read when you must type it manually.',
-          'Some older forms reject symbols or treat spaces in unexpected ways. If a site has strict rules, use only the groups it accepts and make the password longer to compensate. Never reuse a password just because a particular service has limited character support.'
+          "Some older forms reject symbols or treat spaces in unexpected ways. If a site has strict rules, use only the groups it accepts and make the password longer to compensate. Never reuse a password just because a particular service has limited character support. The generator only uses its listed ASCII groups, so it never produces accented letters or other Unicode characters that some sites count or store differently.",
         ]
       },
       {
         heading: 'Know what the entropy estimate means',
         paragraphs: [
           'Stayput estimates entropy from password length and the size of the selected character pool. The generator also ensures that each enabled group appears at least once, then fills remaining positions from the combined pool and shuffles the characters. It uses the browser’s cryptographic random generator with unbiased integer selection.',
-          'The displayed estimate is a model of the number of possible choices, not a promise that a password is unbreakable. Real security also depends on randomness, the service’s password storage, rate limits, and whether the password has been exposed elsewhere. Treat the strength label as a guide for comparing settings, not as a security audit.'
+          'The displayed estimate is a model of the number of possible choices, not a promise that a password is unbreakable. Real security also depends on randomness, the service’s password storage, rate limits, and whether the password has been exposed elsewhere. Treat the strength label as a guide for comparing settings, not as a security audit.',
+          "The math is length multiplied by the base-2 logarithm of the pool size. Sixteen characters drawn from a pool of 94 printable ASCII characters give about 105 bits, while the same length from lowercase letters alone gives about 75. Adding length raises the number faster than adding symbols does.",
         ]
       },
       {
         heading: 'Generate a fresh value for every account',
         paragraphs: [
-          'Do not reuse one password across several services. If one site is breached, a reused password can be tried against other accounts. Generate a separate value for each login and keep a record of which account it belongs to in a trusted password manager.',
+          "Do not reuse one password across several services. If one site is breached, a reused password can be tried against other accounts. Generate a separate value for each login and keep a record of which account it belongs to in a trusted password manager. Services such as Have I Been Pwned let you check whether an email address appears in known breaches.",
           'The tool can create up to 20 results at once, but making a batch does not mean they should be shared among users or accounts. Copy only the password you intend to use. Avoid pasting a generated value into an unsecured note or sending it in ordinary email where it may be retained in a mailbox history.'
         ]
       },
@@ -2121,9 +2135,8 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'Use a passphrase when typing matters',
         paragraphs: [
-          'If you must enter a password on a television, shared device, or console, a longer passphrase may be easier to type than punctuation-heavy text. The Stayput password generator creates random character strings rather than word-based passphrases. You can turn off some groups for compatibility, but use enough length and randomness for the account’s risk.',
+          "If you must enter a password on a television, shared device, or console, a longer passphrase may be easier to type than punctuation-heavy text. The Stayput password generator creates random character strings rather than word-based passphrases. You can turn off some groups for compatibility, but use enough length and randomness for the account’s risk. A phrase of four or five random words from a large list can be as strong as a shorter string of mixed symbols and is far easier to type.",
           'Do not build a password from a quote, a familiar date, or a predictable substitution such as replacing `a` with `@`. Those choices are common in guessing lists. A generated random value avoids personal patterns, while a password manager handles the memorization burden.',
-          "The tool's estimate is based on the selected pool size and length; it is not a measurement of whether a human can remember the result or a service protects it correctly. Its generator includes at least one character from every selected group, fills remaining positions from the combined set, then shuffles them. The supported length is 6 to 64 characters, and it can generate up to 20 results at once. Check whether a website counts Unicode or punctuation in a particular way before saving a password, since this generator uses its listed ASCII character groups. Copy one result into a password manager, verify the login, and avoid sending the value through chat or email. If a site supports passkeys, consider that separate sign-in method too."
         ]
       }
     ]
@@ -2137,27 +2150,28 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/unix-timestamp-converter.webp',
     imageAlt: 'Retro computer and game consoles lit in pink and blue, a nod to the 1970 Unix timestamp epoch',
     publishedAt: '2026-11-28',
+    updatedAt: '2026-12-04',
     toolSlug: 'unix-timestamp-converter',
     toolCta: 'Convert a Unix timestamp',
     sections: [
       {
         heading: 'Know what a Unix timestamp counts',
         paragraphs: [
-          'A Unix timestamp counts seconds from 00:00:00 UTC on 1 January 1970, without counting leap seconds. It gives systems a compact way to represent a moment without writing a calendar date each time. Many APIs and logs use this value, although some store milliseconds instead.',
-          'The number does not contain a timezone label because the epoch is defined in UTC. A human-readable date can be shown in local time or UTC, and those displays may have different clock times while referring to the same instant. Check the field’s documentation before interpreting a value.'
+          "A Unix timestamp counts seconds from 00:00:00 UTC on 1 January 1970, without counting leap seconds. It gives systems a compact way to represent a moment without writing a calendar date each time. Many APIs and logs use this value, although some store milliseconds instead. Because leap seconds are skipped, subtracting two timestamps can be off by a few seconds across many years. That rarely matters for logs, but it does for precise physical timing.",
+          "The number does not contain a timezone label because the epoch is defined in UTC. A human-readable date can be shown in local time or UTC, and those displays may have different clock times while referring to the same instant. Check the field’s documentation before interpreting a value. The year 2038 problem comes from here: a signed 32-bit seconds counter overflows at 03:14:07 UTC on 19 January 2038, so older systems that store time that way will misread later dates.",
         ]
       },
       {
         heading: 'Check seconds versus milliseconds',
         paragraphs: [
-          'A common debugging error is reading a millisecond value as seconds or the other way around. Seconds often have about ten digits for present-day dates, while milliseconds often have thirteen. Stayput’s Auto choice treats absolute values at or above 100 billion as milliseconds; shorter values are read as seconds.',
+          "A common debugging error is reading a millisecond value as seconds or the other way around. Seconds often have about ten digits for present-day dates, while milliseconds often have thirteen. Stayput’s Auto choice treats absolute values at or above 100 billion as milliseconds; shorter values are read as seconds. For example, `1700000000` is 14 November 2023 in seconds, but read as milliseconds it lands on 20 January 1970.",
           'The digit count is a practical guess, not a format marker encoded into the timestamp. If the output date is far in the past or future, switch the unit manually and check the source system. Negative timestamps can represent dates before the epoch, and Auto uses the absolute value when it guesses their unit.'
         ]
       },
       {
         heading: 'Compare local time, UTC, and ISO 8601',
         paragraphs: [
-          'For a timestamp, Stayput shows the value in your local timezone, as a UTC date string, and as an ISO 8601 value. Local time is convenient when matching an event on your own clock. UTC helps compare logs from systems in different regions, while ISO 8601 is a common format to copy into software or reports.',
+          "For a timestamp, Stayput shows the value in your local timezone, as a UTC date string, and as an ISO 8601 value. Local time is convenient when matching an event on your own clock. UTC helps compare logs from systems in different regions, while ISO 8601 is a common format to copy into software or reports. An ISO 8601 value such as `2024-03-15T09:30:00Z` ends in `Z` to mark UTC, while an ending such as `+05:30` gives the offset of a local time.",
           'Daylight-saving changes can make local times appear to skip or repeat an hour. UTC stays a consistent reference for comparing events across locations. If a timestamp comes from a server, avoid converting it to local time and then assuming that local display was the original recorded timezone.'
         ]
       },
@@ -2178,7 +2192,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'Check invalid or out-of-range values',
         paragraphs: [
-          'An input must be a finite number that JavaScript can represent as a valid date. Empty text, letters, or a value outside the supported date range will not produce a date. If the converter rejects a value, check for separators, decimal punctuation, accidental spaces, or a timestamp copied with surrounding text.',
+          "An input must be a finite number that JavaScript can represent as a valid date. Empty text, letters, or a value outside the supported date range will not produce a date. If the converter rejects a value, check for separators, decimal punctuation, accidental spaces, or a timestamp copied with surrounding text. JavaScript dates reach about 273,790 years either side of 1970, up to the year 275760, so anything beyond that is rejected.",
           'Some systems use microseconds, nanoseconds, or custom counters rather than seconds and milliseconds. This converter does not infer those units. Divide or convert according to the source system’s specification, then validate the resulting date against a known event.'
         ]
       },
@@ -2187,7 +2201,6 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'Stayput shows the current epoch time in seconds and milliseconds and updates it every second. This can help compare a test value with the current clock. The tool runs in the browser, so its current time depends on the device clock and is not an authoritative time service.',
           'For an API issue, record the raw value, unit, expected timezone, and converted UTC date in the same note. That makes it easier for another developer to reproduce the interpretation. Do not replace the original timestamp with a formatted date if the receiving system expects the numeric value.',
-          "When documenting an incident, include both the raw timestamp and the converted UTC value. That gives another person a stable point of comparison even when their local timezone differs. Auto mode uses a threshold at 100 billion to guess between seconds and milliseconds, but unusual dates and older data can make digit length a misleading clue. Select the unit manually if the source format specifies it. The converter's current clock follows the computer's system time, and browser date limits apply to very large values. Unix time ignores leap seconds, so it is not suitable for measuring every physical timing interval. For a scheduled event in another region, use a timezone-aware calendar rather than entering its wall-clock time as if it were local."
         ]
       }
     ]
@@ -2201,6 +2214,7 @@ export const blogPosts: BlogPost[] = [
     image: '/blog/images/sort-lines-organize.webp',
     imageAlt: 'Bright cafe counter with rows of jars on shelves, header image for a guide to sorting lines alphabetically or numerically',
     publishedAt: '2026-11-29',
+    updatedAt: '2026-12-04',
     toolSlug: 'sort-lines',
     toolCta: 'Sort lines in your browser',
     sections: [
@@ -2214,21 +2228,22 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'Choose alphabetical order for words and labels',
         paragraphs: [
-          'A to Z and Z to A use the browser’s locale-aware string comparison. With case sensitivity off, differences in capitalization are treated as equivalent for ordering. Turn it on when uppercase and lowercase should sort as distinct characters, such as for a technical identifier list.',
+          "With case sensitivity off, A to Z and Z to A use the browser’s locale-aware comparison and ignore differences in capitalization. Turning it on switches to a plain character-code comparison: every uppercase letter sorts before any lowercase one, so `Zebra` lands ahead of `apple`. That suits technical identifiers where case is meaningful.",
           'Alphabetical order is not always the same as a person’s expected dictionary order. Accented characters and punctuation can be compared according to the browser’s locale rules. If a list must follow a particular language’s official collation, check the result against the destination system rather than assuming every machine will sort it identically.'
         ]
       },
       {
         heading: 'Use numeric sorting for values inside a line',
         paragraphs: [
-          'Numeric mode looks for the first signed integer or decimal number on each line and sorts by that value. A line such as `Chapter 12` is compared using 12, which is more useful than plain alphabetic sorting when values have different digit lengths. Numeric descending reverses that numeric order.',
-          'Lines with no number go after lines with numeric values and are ordered alphabetically among themselves. If a row contains more than one number, only the first matching number determines its numeric position. For structured data, extract the intended field before sorting so a date, version, or secondary number does not become the accidental sort key.'
+          "Numeric mode looks for the first signed integer or decimal number on each line and sorts by that value. A line such as `Chapter 12` is compared using 12, which is more useful than plain alphabetic sorting when values have different digit lengths. Numeric descending reverses that numeric order. Negative numbers and decimals count, so `-3`, `0.5`, and `12` sort in true numeric order. Thousands separators do not: `1,500` is read as 1.",
+          "Lines with no number go after lines with numeric values and are ordered alphabetically among themselves. If a row contains more than one number, only the first matching number determines its numeric position. For structured data, extract the intended field before sorting so a date, version, or secondary number does not become the accidental sort key.",
+          "Version numbers show the limit. `v2.10` is read as 2.1 and `v2.9` as 2.9, so `v2.10` sorts first even though it is the newer release. Use a version-aware tool, or a spreadsheet with each part in its own column.",
         ]
       },
       {
         heading: 'Sort by line length or reverse the sequence',
         paragraphs: [
-          'Length mode puts shorter lines before longer ones and uses alphabetical order to break equal-length ties. It can help find unusually short labels, long entries, or inconsistent text in a list. A line’s length is measured from its JavaScript string value, which counts UTF-16 code units rather than every visual grapheme as one.',
+          "Length mode puts shorter lines before longer ones and uses alphabetical order to break equal-length ties. It can help find unusually short labels, long entries, or inconsistent text in a list. A line’s length is measured from its JavaScript string value, which counts UTF-16 code units rather than every visual grapheme as one. Emoji and some accented letters count as two units, so a line can measure longer than it looks.",
           'Reverse mode flips the existing order from bottom to top without sorting the contents. Use it when a list is already chronological but you want the newest entries first, or when a sequence needs to be read from its other end. It does not inspect dates or determine which entry is newest.'
         ]
       },
@@ -2242,7 +2257,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: 'Shuffle lists for casual mixing, not security',
         paragraphs: [
-          'Shuffle uses a Fisher-Yates algorithm driven by `Math.random`. It is suitable for mixing a playlist, varying a practice sequence, or creating a casual order for a list. It is not designed to generate security-sensitive randomness or to create a fair drawing with legal or financial consequences.',
+          "Shuffle uses a Fisher-Yates algorithm driven by `Math.random`. It is suitable for mixing a playlist, varying a practice sequence, or creating a casual order for a list. It is not designed to generate security-sensitive randomness or to create a fair drawing with legal or financial consequences. With a good random source, Fisher-Yates gives every ordering an equal chance.",
           'Click Shuffle again to get another arrangement. If the sequence must be auditable or reproducible, save the original and use a process that records its random seed or approved selection method. A shuffled list has no built-in record of how it was produced.'
         ]
       },
@@ -2251,7 +2266,6 @@ export const blogPosts: BlogPost[] = [
         paragraphs: [
           'After sorting, scan the first and last few lines and check a handful of items in the middle. Confirm that embedded numbers were interpreted as expected and that capitalization or accents appear in the intended order. A quick visual check catches cases where alphabetic sorting was chosen for numeric labels.',
           'Stayput updates the output as you type and includes a copy control. It runs in the browser, so pasted text is not uploaded. For a very large list, the page still uses local memory and CPU. If the browser becomes sluggish, split the list into manageable groups and preserve the original order in a separate file.',
-          "For version numbers, dates, and structured identifiers, decide which portion should determine order before choosing numeric mode. The tool reads the first signed integer or decimal it finds on each line, so `v2.10` and `v2.9` are compared by their first number, not as semantic versions. Numeric mode is useful for labels such as `item 3` and `item 12`, but a spreadsheet or version-aware sorter may be better for multiple fields. Alphabetical comparison follows the browser's locale rules, and equal lengths in length mode are ordered alphabetically. If exact repeatability across different machines matters, run a test set on the destination system and preserve the original list so you can restore its intended sequence."
         ]
       }
     ]
@@ -3580,3 +3594,6 @@ export const blogPostsNewestFirst = (): BlogPost[] =>
     .map((post, index) => ({ post, index }))
     .sort((a, b) => b.post.publishedAt.localeCompare(a.post.publishedAt) || b.index - a.index)
     .map(({ post }) => post)
+
+/** Last content change: updatedAt when set, otherwise the publish date. */
+export const blogModifiedAt = (post: BlogPost): string => post.updatedAt ?? post.publishedAt

@@ -4,8 +4,8 @@
  */
 import { categories, categoryBySlug, type Category } from '../data/categories'
 import { tools, toolBySlug, toolsInCategory, relatedTools, toolPath, type ToolMeta } from '../data/tools'
-import { BLOG_AUTHOR, blogDateLabel, blogPosts, blogPostBySlug, blogPostsNewestFirst } from '../data/blog'
-import { docPages, homeFaqs, SITE_NAME } from '../data/pages'
+import { BLOG_AUTHOR, blogDateLabel, blogModifiedAt, blogPosts, blogPostBySlug, blogPostsNewestFirst } from '../data/blog'
+import { docPages, homeFaqs, SITE_NAME, SITE_OWNER } from '../data/pages'
 
 export interface PageSeo {
   path: string
@@ -75,7 +75,7 @@ function blogPostBody(post: (typeof blogPosts)[number]): string {
   return `<main>
 <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / ${esc(post.title)}</nav>
 <article>
-<header><h1>${esc(post.title)}</h1><p>${esc(post.excerpt)}</p><p>By <a href="${esc(BLOG_AUTHOR.linkedin)}" rel="author">${esc(BLOG_AUTHOR.name)}</a> · <time datetime="${esc(post.publishedAt)}">${esc(blogDateLabel(post.publishedAt))}</time></p></header>
+<header><h1>${esc(post.title)}</h1><p>${esc(post.excerpt)}</p><p>By <a href="${esc(BLOG_AUTHOR.linkedin)}" rel="author">${esc(BLOG_AUTHOR.name)}</a> · <time datetime="${esc(post.publishedAt)}">${esc(blogDateLabel(post.publishedAt))}</time>${post.updatedAt && post.updatedAt !== post.publishedAt ? ` · Updated <time datetime="${esc(post.updatedAt)}">${esc(blogDateLabel(post.updatedAt))}</time>` : ""}</p></header>
 <img src="${esc(post.image)}" alt="${esc(post.imageAlt)}" width="1200" height="675" />
 ${post.sections.map((section) => `<section><h2>${esc(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}</section>`).join('')}
 <p><a href="/${esc(post.toolSlug)}">${esc(post.toolCta)}</a></p>
@@ -208,7 +208,7 @@ export function seoForPath(rawPath: string, siteUrl: string): PageSeo | null {
           description: blogPost.seoDescription,
           image: joinUrl(siteUrl, blogPost.image),
           datePublished: blogPost.publishedAt,
-          dateModified: blogPost.publishedAt,
+          dateModified: blogModifiedAt(blogPost),
           author: { '@type': 'Person', name: BLOG_AUTHOR.name, url: BLOG_AUTHOR.linkedin, sameAs: [BLOG_AUTHOR.linkedin] },
           publisher: { '@type': 'Organization', name: SITE_NAME },
           mainEntityOfPage: canonical,
@@ -241,13 +241,30 @@ export function seoForPath(rawPath: string, siteUrl: string): PageSeo | null {
       description: doc.seoDescription,
       canonical,
       ogType: 'website',
-      jsonLd: [breadcrumb(siteUrl, [{ name: 'Home', path: '/' }, { name: doc.title, path }])],
+      jsonLd: [
+        breadcrumb(siteUrl, [{ name: 'Home', path: '/' }, { name: doc.title, path }]),
+        ...(path === '/about'
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'AboutPage',
+                url: canonical,
+                mainEntity: {
+                  '@type': 'Organization',
+                  name: SITE_NAME,
+                  url: joinUrl(siteUrl, '/'),
+                  founder: { '@type': 'Person', name: SITE_OWNER.name, url: SITE_OWNER.linkedin, sameAs: [SITE_OWNER.linkedin] },
+                },
+              },
+            ]
+          : []),
+      ],
       bodyHtml: `<main><h1>${esc(doc.title)}</h1><p>${esc(doc.lead)}</p>${doc.sections
         .map(
           (s) =>
             `<h2>${esc(s.heading)}</h2>${(s.paragraphs ?? []).map((p) => `<p>${esc(p)}</p>`).join('')}${
               s.list ? `<ul>${s.list.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''
-            }`,
+            }${s.links ? `<p>${s.links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)}</a>`).join(' · ')}</p>` : ''}`,
         )
         .join('')}</main>`,
     }
@@ -305,4 +322,10 @@ export function allPublicPaths(): string[] {
     ...tools.map((t) => toolPath(t)),
     ...docPages.map((d) => d.path),
   ]
+}
+
+/** Real last-modified date for paths that track one (blog posts); undefined for the rest. */
+export function lastModifiedFor(path: string): string | undefined {
+  const post = path.startsWith('/blog/') ? blogPostBySlug(path.slice('/blog/'.length)) : undefined
+  return post ? blogModifiedAt(post) : undefined
 }

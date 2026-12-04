@@ -2,6 +2,8 @@ export interface DocSection {
   heading: string
   paragraphs?: string[]
   list?: string[]
+  /** Clickable links shown after the paragraphs and list. */
+  links?: { label: string; href: string }[]
 }
 
 export interface DocPage {
@@ -19,6 +21,13 @@ export const MODEL_HOST = 'huggingface.co'
 export const ANALYTICS_HOSTS = 'www.gstatic.com and www.googletagmanager.com'
 export const CONTACT_EMAIL = 'official.shivaji007@gmail.com'
 
+/** The person who runs Stayput. Named on the About page and as the blog author. */
+export const SITE_OWNER = {
+  name: 'Shivaji Kumar',
+  email: CONTACT_EMAIL,
+  linkedin: 'https://www.linkedin.com/in/shivaji-kumar007/',
+} as const
+
 export const aboutPage: DocPage = {
   path: '/about',
   title: 'About Stayput',
@@ -27,6 +36,17 @@ export const aboutPage: DocPage = {
     'Stayput is a collection of free online tools that run entirely in your browser. Learn how it works, what it is built with, and where its limits are.',
   lead: 'Stayput is a set of everyday file and text tools that run on your device. The name is the promise: your files stay put.',
   sections: [
+    {
+      heading: 'Who runs Stayput',
+      paragraphs: [
+        `Stayput is built and run by ${SITE_OWNER.name}. ${SITE_OWNER.name} writes the code for the tools and the guides on the blog, and handles questions, bug reports and corrections sent to the contact address.`,
+        'If a tool gives a wrong result or a guide gets something wrong, an email is the quickest way to get it fixed.',
+      ],
+      links: [
+        { label: `${SITE_OWNER.name} on LinkedIn`, href: SITE_OWNER.linkedin },
+        { label: SITE_OWNER.email, href: `mailto:${SITE_OWNER.email}` },
+      ],
+    },
     {
       heading: 'Why it exists',
       paragraphs: [

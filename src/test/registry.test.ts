@@ -7,7 +7,7 @@ import { docPages } from '@/data/pages'
 import { BLOG_AUTHOR, blogPosts, blogPostWordCount } from '@/data/blog'
 import { implementedToolIds, toolComponent } from '@/tools/registry'
 import { searchTools } from '@/lib/search'
-import { allPublicPaths, seoForPath } from '@/lib/seo'
+import { allPublicPaths, lastModifiedFor, seoForPath } from '@/lib/seo'
 
 describe('tool registry', () => {
   it('has at least 30 tools', () => {
@@ -206,6 +206,17 @@ describe('SEO', () => {
       const article = seo.jsonLd.find((block) => block['@type'] === 'BlogPosting')!
       expect(article.author).toMatchObject({ '@type': 'Person', name: BLOG_AUTHOR.name, url: BLOG_AUTHOR.linkedin })
       expect(seo.bodyHtml).toContain(BLOG_AUTHOR.name)
+      expect(article.datePublished).toBe(post.publishedAt)
+      if (post.updatedAt) {
+        expect(post.updatedAt, post.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+        expect(post.updatedAt > post.publishedAt, `${post.slug} updatedAt must be after publishedAt`).toBe(true)
+        expect(article.dateModified).toBe(post.updatedAt)
+        expect(seo.bodyHtml).toContain(`Updated <time datetime="${post.updatedAt}">`)
+        expect(lastModifiedFor(`/blog/${post.slug}`)).toBe(post.updatedAt)
+      } else {
+        expect(article.dateModified).toBe(post.publishedAt)
+        expect(seo.bodyHtml).not.toContain('Updated <time')
+      }
     }
   })
 })
