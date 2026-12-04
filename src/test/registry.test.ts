@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { categories, categoryById } from '@/data/categories'
 import { popularOrder, popularTools, relatedTools, toolById, toolBySlug, toolPath, tools, toolsInCategory } from '@/data/tools'
 import { docPages } from '@/data/pages'
-import { blogPosts, blogPostWordCount } from '@/data/blog'
+import { BLOG_AUTHOR, blogPosts, blogPostWordCount } from '@/data/blog'
 import { implementedToolIds, toolComponent } from '@/tools/registry'
 import { searchTools } from '@/lib/search'
 import { allPublicPaths, seoForPath } from '@/lib/seo'
@@ -194,6 +194,18 @@ describe('SEO', () => {
       expect(seo.jsonLd.map((block) => block['@type'])).toContain('BlogPosting')
       expect(seo.bodyHtml).toContain(`href="/${post.toolSlug}"`)
       expect(seo.bodyHtml).toContain(`src="${post.image}"`)
+    }
+  })
+  it('credits a named author and uses valid, unique-per-image blog metadata', () => {
+    expect(new Set(blogPosts.map((post) => post.image)).size).toBe(blogPosts.length)
+    for (const post of blogPosts) {
+      expect(post.publishedAt, post.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(Number.isNaN(Date.parse(post.publishedAt)), post.slug).toBe(false)
+      expect(post.imageAlt.length, post.slug).toBeGreaterThan(20)
+      const seo = seoForPath(`/blog/${post.slug}`, site)!
+      const article = seo.jsonLd.find((block) => block['@type'] === 'BlogPosting')!
+      expect(article.author).toMatchObject({ '@type': 'Person', name: BLOG_AUTHOR.name, url: BLOG_AUTHOR.linkedin })
+      expect(seo.bodyHtml).toContain(BLOG_AUTHOR.name)
     }
   })
 })

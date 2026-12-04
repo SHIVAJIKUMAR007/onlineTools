@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Breadcrumbs } from '@/components/Content'
-import { blogPosts, blogReadingTime } from '@/data/blog'
+import { blogDateLabel, blogPostsNewestFirst, blogReadingTime } from '@/data/blog'
 
 export default function BlogPage() {
   return (
@@ -16,7 +16,7 @@ export default function BlogPage() {
       </header>
 
       <section aria-label="Blog articles" className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {blogPosts.map((post) => (
+        {blogPostsNewestFirst().map((post) => (
           <article key={post.slug} className="overflow-hidden rounded-2xl border border-line bg-paper shadow-soft">
             <Link to={`/blog/${post.slug}`} className="group block">
               <img
@@ -30,7 +30,7 @@ export default function BlogPage() {
               />
               <div className="p-5">
                 <p className="text-sm text-muted">
-                  <time dateTime={post.publishedAt}>{post.publishedLabel}</time>
+                  <time dateTime={post.publishedAt}>{blogDateLabel(post.publishedAt)}</time>
                   <span aria-hidden="true"> · </span>
                   {blogReadingTime(post)} min read
                 </p>

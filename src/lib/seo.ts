@@ -4,7 +4,7 @@
  */
 import { categories, categoryBySlug, type Category } from '../data/categories'
 import { tools, toolBySlug, toolsInCategory, relatedTools, toolPath, type ToolMeta } from '../data/tools'
-import { blogPosts, blogPostBySlug } from '../data/blog'
+import { BLOG_AUTHOR, blogDateLabel, blogPosts, blogPostBySlug, blogPostsNewestFirst } from '../data/blog'
 import { docPages, homeFaqs, SITE_NAME } from '../data/pages'
 
 export interface PageSeo {
@@ -75,7 +75,7 @@ function blogPostBody(post: (typeof blogPosts)[number]): string {
   return `<main>
 <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a> / ${esc(post.title)}</nav>
 <article>
-<header><h1>${esc(post.title)}</h1><p>${esc(post.excerpt)}</p><time datetime="${esc(post.publishedAt)}">${esc(post.publishedLabel)}</time></header>
+<header><h1>${esc(post.title)}</h1><p>${esc(post.excerpt)}</p><p>By <a href="${esc(BLOG_AUTHOR.linkedin)}" rel="author">${esc(BLOG_AUTHOR.name)}</a> · <time datetime="${esc(post.publishedAt)}">${esc(blogDateLabel(post.publishedAt))}</time></p></header>
 <img src="${esc(post.image)}" alt="${esc(post.imageAlt)}" width="1200" height="675" />
 ${post.sections.map((section) => `<section><h2>${esc(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}</section>`).join('')}
 <p><a href="/${esc(post.toolSlug)}">${esc(post.toolCta)}</a></p>
@@ -164,7 +164,7 @@ export function seoForPath(rawPath: string, siteUrl: string): PageSeo | null {
         {
           '@context': 'https://schema.org',
           '@type': 'ItemList',
-          itemListElement: blogPosts.map((post, index) => ({
+          itemListElement: blogPostsNewestFirst().map((post, index) => ({
             '@type': 'ListItem',
             position: index + 1,
             url: joinUrl(siteUrl, `/blog/${post.slug}`),
@@ -174,10 +174,10 @@ export function seoForPath(rawPath: string, siteUrl: string): PageSeo | null {
       ],
       bodyHtml: `<main><h1>Practical guides for everyday files</h1>
 <p>Clear advice for working with images, PDFs and developer data, with useful limits and checks included.</p>
-<section aria-label="Blog articles">${blogPosts
+<section aria-label="Blog articles">${blogPostsNewestFirst()
         .map(
           (post) =>
-            `<article><a href="/blog/${esc(post.slug)}"><img src="${esc(post.image)}" alt="${esc(post.imageAlt)}" width="1200" height="675" loading="lazy" /><h2>${esc(post.title)}</h2></a><p>${esc(post.excerpt)}</p><time datetime="${esc(post.publishedAt)}">${esc(post.publishedLabel)}</time></article>`,
+            `<article><a href="/blog/${esc(post.slug)}"><img src="${esc(post.image)}" alt="${esc(post.imageAlt)}" width="1200" height="675" loading="lazy" /><h2>${esc(post.title)}</h2></a><p>${esc(post.excerpt)}</p><time datetime="${esc(post.publishedAt)}">${esc(blogDateLabel(post.publishedAt))}</time></article>`,
         )
         .join('')}</section></main>`,
     }
@@ -209,7 +209,7 @@ export function seoForPath(rawPath: string, siteUrl: string): PageSeo | null {
           image: joinUrl(siteUrl, blogPost.image),
           datePublished: blogPost.publishedAt,
           dateModified: blogPost.publishedAt,
-          author: { '@type': 'Organization', name: SITE_NAME },
+          author: { '@type': 'Person', name: BLOG_AUTHOR.name, url: BLOG_AUTHOR.linkedin, sameAs: [BLOG_AUTHOR.linkedin] },
           publisher: { '@type': 'Organization', name: SITE_NAME },
           mainEntityOfPage: canonical,
         },

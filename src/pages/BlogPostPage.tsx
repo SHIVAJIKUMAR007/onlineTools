@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { Breadcrumbs } from '@/components/Content'
-import { blogPostBySlug, blogPosts, blogReadingTime } from '@/data/blog'
+import { BLOG_AUTHOR, blogDateLabel, blogPostBySlug, blogPosts, blogReadingTime } from '@/data/blog'
 import NotFound from '@/pages/NotFound'
 
 export default function BlogPostPage() {
@@ -20,7 +20,12 @@ export default function BlogPostPage() {
             <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">{post.title}</h1>
             <p className="mt-4 text-lg leading-relaxed text-ink-2">{post.excerpt}</p>
             <p className="mt-4 text-sm text-muted">
-              <time dateTime={post.publishedAt}>{post.publishedLabel}</time>
+              By{' '}
+              <a href={BLOG_AUTHOR.linkedin} rel="author noopener" target="_blank" className="font-medium text-ink hover:text-accent hover:underline">
+                {BLOG_AUTHOR.name}
+              </a>
+              <span aria-hidden="true"> · </span>
+              <time dateTime={post.publishedAt}>{blogDateLabel(post.publishedAt)}</time>
               <span aria-hidden="true"> · </span>
               {blogReadingTime(post)} min read
             </p>
@@ -57,6 +62,20 @@ export default function BlogPostPage() {
               Open tool <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
+
+          <aside aria-label="About the author" className="mt-8 rounded-2xl border border-line p-6">
+            <p className="text-sm font-medium text-muted">Written by</p>
+            <p className="mt-1 text-lg font-semibold">{BLOG_AUTHOR.name}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-2">{BLOG_AUTHOR.bio}</p>
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
+              <a href={BLOG_AUTHOR.linkedin} rel="author noopener" target="_blank" className="text-accent hover:underline">
+                LinkedIn
+              </a>
+              <a href={`mailto:${BLOG_AUTHOR.email}`} className="text-accent hover:underline">
+                {BLOG_AUTHOR.email}
+              </a>
+            </p>
+          </aside>
         </article>
 
         <Link to="/blog" className="mt-8 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-accent hover:underline">

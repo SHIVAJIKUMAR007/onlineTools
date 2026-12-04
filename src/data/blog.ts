@@ -1,3 +1,13 @@
+import { CONTACT_EMAIL } from './pages'
+
+/** Author of every blog post. Shown as a byline and in BlogPosting JSON-LD. */
+export const BLOG_AUTHOR = {
+  name: 'Shivaji Kumar',
+  email: CONTACT_EMAIL,
+  linkedin: 'https://www.linkedin.com/in/shivaji-kumar007/',
+  bio: 'Shivaji Kumar builds the Stayput tools and writes these guides on how they work and where their limits are.',
+} as const
+
 export interface BlogSection {
   heading: string
   paragraphs: string[]
@@ -12,7 +22,6 @@ export interface BlogPost {
   image: string
   imageAlt: string
   publishedAt: string
-  publishedLabel: string
   toolSlug: string
   toolCta: string
   sections: BlogSection[]
@@ -28,9 +37,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Large image files slow down pages and take longer to share. A little care with format, dimensions and quality can make them lighter without making them look obviously worse.',
     image: '/blog/images/compressing-photos.webp',
-    imageAlt: 'A close view of camera lenses on a dark wooden surface',
+    imageAlt: 'Camera body and lenses on a dark desk, illustrating how to compress photos for the web',
     publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
     toolSlug: 'image-compressor',
     toolCta: 'Compress images in your browser',
     sections: [
@@ -98,9 +106,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Combining reports, forms or scanned pages is straightforward once the files are prepared. The important work is checking the order and knowing which document details may not carry over.',
     image: '/blog/images/organizing-pdfs.webp',
-    imageAlt: 'A notebook and pen on a desk, ready for organizing documents',
+    imageAlt: 'Open notebook, fountain pen and glasses on a desk, ready to put PDF files in order before merging',
     publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
     toolSlug: 'pdf-merger',
     toolCta: 'Merge PDF files in your browser',
     sections: [
@@ -169,9 +176,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'A formatter can make a dense JSON response readable and point to syntax mistakes. Knowing what it checks, and what it cannot check, makes debugging much quicker.',
     image: '/blog/images/reading-json.webp',
-    imageAlt: 'A laptop displaying source code in a dark editor',
+    imageAlt: 'Laptop showing code in a dark editor, where JSON gets formatted and validated',
     publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
     toolSlug: 'json-formatter',
     toolCta: 'Format and validate JSON',
     sections: [
@@ -241,9 +247,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'The right image dimensions depend on where a picture will appear. Keep the proportions intact, use a sensible source size and check the result at its final display size.',
     image: '/blog/images/resizing-images.webp',
-    imageAlt: 'Green hills and a sunset in a wide landscape photograph',
+    imageAlt: 'Wide landscape of green hills at sunset, the kind of photo that needs resizing without stretching',
     publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
     toolSlug: 'image-resizer',
     toolCta: 'Resize an image in your browser',
     sections: [
@@ -315,9 +320,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'A background remover can make a portrait or product photo easier to reuse. The source image and a careful edge check often matter more than pressing the button twice.',
     image: '/blog/images/removing-image-backgrounds.webp',
-    imageAlt: 'A close portrait against a plain, softly lit background',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Portrait of a woman against a plain blue background, a typical photo for removing the background',
+    publishedAt: '2026-11-21',
     toolSlug: 'background-remover',
     toolCta: 'Remove an image background',
     sections: [
@@ -389,9 +393,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'PDF compression can reduce file size in different ways. Check whether text, links and forms need to remain usable before choosing a method.',
     image: '/blog/images/compressing-pdfs.webp',
-    imageAlt: 'Paperwork and a calculator arranged on a desk',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Printed forms, a calculator and a phone on a desk, paperwork to scan and compress as a PDF',
+    publishedAt: '2026-11-21',
     toolSlug: 'pdf-compressor',
     toolCta: 'Compress a PDF in your browser',
     sections: [
@@ -463,9 +466,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Extracting a few pages can make a document easier to send or review. Check the page numbering first, then choose whether each range should become its own file.',
     image: '/blog/images/splitting-pdfs.webp',
-    imageAlt: 'A person reviewing printed paperwork at a desk',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Person signing printed pages at a desk, pages that may need splitting out of a longer PDF',
+    publishedAt: '2026-11-21',
     toolSlug: 'pdf-splitter',
     toolCta: 'Split a PDF in your browser',
     sections: [
@@ -537,9 +539,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Word counts are useful for assignments, forms and drafts, but different systems can count text differently. Know what the counter measures before trimming a piece to fit.',
     image: '/blog/images/counting-words.webp',
-    imageAlt: 'A person writing notes by hand on a sheet of paper',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Fountain pen writing on lined paper, a draft whose words and characters need counting',
+    publishedAt: '2026-11-21',
     toolSlug: 'word-counter',
     toolCta: 'Count words in your browser',
     sections: [
@@ -611,9 +612,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Different kinds of text have different case conventions. A converter can handle the mechanical change, while a quick review catches names and acronyms that need special treatment.',
     image: '/blog/images/changing-text-case.webp',
-    imageAlt: 'An open book and notebook used for reading and writing',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Open book and handwritten notebook on a desk, text to convert between upper, lower and title case',
+    publishedAt: '2026-11-22',
     toolSlug: 'case-converter',
     toolCta: 'Convert text case in your browser',
     sections: [
@@ -685,9 +685,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'A text diff can make edits easier to review, from a revised paragraph to a configuration change. Choose the right comparison mode and read additions in context.',
     image: '/blog/images/comparing-text.webp',
-    imageAlt: 'Two people reviewing work together on a laptop',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Two people pointing at a laptop screen while comparing changes between two versions of a text',
+    publishedAt: '2026-11-22',
     toolSlug: 'text-diff-checker',
     toolCta: 'Compare two texts in your browser',
     sections: [
@@ -759,9 +758,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Spaces and punctuation can change how a URL is parsed. Encode the right part of the address and leave the structure intact when you share a complete link.',
     image: '/blog/images/encoding-urls.webp',
-    imageAlt: 'People working together around laptops and devices',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Overhead view of laptops and phones on a shared desk, where links and query strings get URL-encoded',
+    publishedAt: '2026-11-22',
     toolSlug: 'url-encoder-decoder',
     toolCta: 'Encode or decode a URL',
     sections: [
@@ -833,9 +831,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'A UUID v4 is a randomly generated identifier that can be created without asking a central service for the next number. It is useful for IDs, with a few limits to keep in mind.',
     image: '/blog/images/generating-identifiers.webp',
-    imageAlt: 'Network equipment and cables inside a server rack',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Server rack with network cables, the kind of system that relies on UUID v4 identifiers',
+    publishedAt: '2026-11-23',
     toolSlug: 'uuid-generator',
     toolCta: 'Generate UUID v4 values',
     sections: [
@@ -907,9 +904,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Regular expressions are easier to debug against real examples. Test expected matches and near misses, then check the exact regex flavor used by your application.',
     image: '/blog/images/testing-regex.webp',
-    imageAlt: 'A close-up of source code displayed in an editor',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Close-up of code on a screen, used to test JavaScript regular expressions',
+    publishedAt: '2026-11-23',
     toolSlug: 'regex-tester',
     toolCta: 'Test a JavaScript regular expression',
     sections: [
@@ -979,9 +975,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Learn how to crop an image with exact dimensions or a fixed aspect ratio, protect important details, and export a clean copy.',
     excerpt: 'A good crop gives a photo room to work in its destination. Plan the frame first, check the pixels that remain, and save a separate copy.',
     image: '/blog/images/image-cropper-guide.webp',
-    imageAlt: 'A rugged mountain landscape beneath a wide sky',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Desert road between red rock hills, a wide photo that can be cropped to the right size',
+    publishedAt: '2026-11-23',
     toolSlug: 'image-cropper',
     toolCta: 'Crop an image in your browser',
     sections: [
@@ -1044,9 +1039,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'See when PNG to JPG conversion makes sense, how transparent pixels are filled, and how to inspect the output before sharing it.',
     excerpt: 'JPG is convenient for photos, but it cannot keep transparency. Choose the background deliberately and review edges and text after conversion.',
     image: '/blog/images/png-to-jpg-conversion.webp',
-    imageAlt: 'Green fern fronds filling the frame in a shaded pattern',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Green fern fronds filling the frame, a detailed photo converted from PNG to JPG',
+    publishedAt: '2026-11-23',
     toolSlug: 'png-to-jpg',
     toolCta: 'Convert PNG files to JPG',
     sections: [
@@ -1109,9 +1103,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Learn how PNG to WebP conversion handles transparency, when to use lossy or lossless output, and how to compare image quality.',
     excerpt: 'WebP can keep transparency while using fewer bytes than PNG. The right quality setting depends on whether the file is a photo, logo, or screenshot.',
     image: '/blog/images/png-to-webp-format.webp',
-    imageAlt: 'A close view of electronic components on a circuit board',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Close-up of a circuit board, a detailed image to turn from PNG into WebP',
+    publishedAt: '2026-11-24',
     toolSlug: 'png-to-webp',
     toolCta: 'Convert PNG images to WebP',
     sections: [
@@ -1174,9 +1167,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Learn why iPhone photos use HEIC, how to convert them to JPG or PNG, and what to check in a batch of converted images.',
     excerpt: 'HEIC keeps photo files compact, but some upload forms still reject it. Convert a copy to JPG, then check color, orientation, and size.',
     image: '/blog/images/heic-to-jpg-iphone.webp',
-    imageAlt: 'A person pointing at a touchscreen tablet on a desk',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Two people pointing at a laptop, sorting iPhone HEIC photos to convert to JPG',
+    publishedAt: '2026-11-24',
     toolSlug: 'heic-to-jpg',
     toolCta: 'Convert HEIC photos to JPG',
     sections: [
@@ -1239,9 +1231,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Find image dimensions, EXIF camera details, timestamps, GPS coordinates, color data, and learn what metadata removal changes.',
     excerpt: 'A photo can carry camera settings, dates, and sometimes location coordinates. Inspect the file first, then decide whether a cleaned copy is appropriate.',
     image: '/blog/images/image-metadata-exif.webp',
-    imageAlt: 'Colorful source code displayed on a computer screen',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Colorful code on a monitor, standing in for the hidden metadata inside an image file',
+    publishedAt: '2026-11-24',
     toolSlug: 'image-metadata-viewer',
     toolCta: 'Inspect image metadata in your browser',
     sections: [
@@ -1304,9 +1295,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Reduce SVG markup with SVGO, compare previews, preserve the viewBox, and understand why optimization is not sanitization.',
     excerpt: 'SVG files can contain editor notes and extra precision that browsers do not need. Reduce the markup, then check the artwork and viewBox.',
     image: '/blog/images/svg-optimizer-vector.webp',
-    imageAlt: 'Lines of source code displayed on a computer screen',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Laptop showing code in a dark editor, where SVG markup is optimized for the web',
+    publishedAt: '2026-11-25',
     toolSlug: 'svg-optimizer',
     toolCta: 'Optimize an SVG in your browser',
     sections: [
@@ -1369,9 +1359,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Select PDF pages to remove, keep the remaining page content, and verify page order, counts, forms, and document details.',
     excerpt: 'A page remover is handy for a duplicate scan or an outdated appendix. Preview selections carefully and keep the original until the export is checked.',
     image: '/blog/images/pdf-remove-pages.webp',
-    imageAlt: 'Coworkers gathered around a laptop in a meeting',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Coworkers around a table with laptops, reviewing which pages to remove from a PDF',
+    publishedAt: '2026-11-25',
     toolSlug: 'pdf-page-remover',
     toolCta: 'Remove pages from a PDF',
     sections: [
@@ -1434,9 +1423,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Rotate selected PDF pages or the whole file, review the page previews, and understand how PDF rotation differs from rasterizing.',
     excerpt: 'Scanned pages often arrive sideways in an otherwise upright PDF. Set rotation on the affected pages, then check the final file in another reader.',
     image: '/blog/images/pdf-rotate-pages.webp',
-    imageAlt: 'Coworkers seated around a shared table with laptops',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Three people laughing at a table with laptops while fixing sideways PDF pages',
+    publishedAt: '2026-11-25',
     toolSlug: 'pdf-page-rotator',
     toolCta: 'Rotate PDF pages in your browser',
     sections: [
@@ -1499,9 +1487,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Choose a page range, image format, and DPI for PDF conversion, then check file size, readability, and browser rendering limits.',
     excerpt: 'Exporting PDF pages as images is useful for previews and uploads. Choose the resolution for the destination and expect larger files at higher DPI.',
     image: '/blog/images/pdf-to-images-export.webp',
-    imageAlt: 'People gathered around a laptop and notebooks at a shared table',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Hands on a laptop keyboard above a tablet, converting PDF pages into images',
+    publishedAt: '2026-11-25',
     toolSlug: 'pdf-to-images',
     toolCta: 'Convert PDF pages to images',
     sections: [
@@ -1564,9 +1551,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Combine JPG, PNG, and WebP files into a PDF, arrange page order, set paper size and margins, and check the finished document.',
     excerpt: 'A stack of photos can become a useful document when the order, page size, orientation, and margins are set before export.',
     image: '/blog/images/images-to-pdf-scans.webp',
-    imageAlt: 'A laptop open on a dark desk',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Half-open laptop glowing on a dark desk, used to turn a set of images into a PDF',
+    publishedAt: '2026-11-26',
     toolSlug: 'images-to-pdf',
     toolCta: 'Combine images into a PDF',
     sections: [
@@ -1629,9 +1615,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Check a PDF’s title, author, software, dates, page count, encryption, and page sizes before you share or archive it.',
     excerpt: 'PDF properties can identify an authoring app or reveal an old title. Inspect the document details and know what a cleaned copy removes.',
     image: '/blog/images/pdf-metadata-properties.webp',
-    imageAlt: 'A work desk with laptops, a tablet, and stationery arranged around it',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Overhead view of laptops, phones and notebooks on a desk, for checking PDF metadata and properties',
+    publishedAt: '2026-11-26',
     toolSlug: 'pdf-metadata-viewer',
     toolCta: 'View PDF metadata in your browser',
     sections: [
@@ -1694,9 +1679,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Clean a pasted list by removing repeated lines, choosing case and whitespace rules, and checking which values remain.',
     excerpt: 'A deduplicated list is easier to review when you choose how spaces, letter case, and blank lines should be treated first.',
     image: '/blog/images/remove-duplicate-lines.webp',
-    imageAlt: 'A laptop displaying source code in a code editor',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Laptop showing code on a bright desk, where repeated lines are removed from a list',
+    publishedAt: '2026-11-26',
     toolSlug: 'remove-duplicate-lines',
     toolCta: 'Remove duplicate lines in your browser',
     sections: [
@@ -1759,9 +1743,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Turn JSON objects into spreadsheet rows, flatten nested fields, choose a delimiter, and check quoting and Excel encoding.',
     excerpt: 'A JSON export can become a useful spreadsheet when its fields are predictable. Learn how nested objects and arrays appear in CSV cells.',
     image: '/blog/images/json-to-csv-export.webp',
-    imageAlt: 'Hands typing on a laptop keyboard',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Hands typing on a laptop, converting JSON arrays into a CSV file',
+    publishedAt: '2026-11-27',
     toolSlug: 'json-to-csv',
     toolCta: 'Convert JSON to CSV in your browser',
     sections: [
@@ -1830,9 +1813,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Encode Unicode text to Base64, decode valid strings, use URL-safe characters, and learn why Base64 is not encryption.',
     excerpt: 'Base64 moves bytes through text-only formats. Learn how UTF-8, padding, URL-safe variants, and binary data affect the result.',
     image: '/blog/images/base64-encode-decode.webp',
-    imageAlt: 'Earth at night from space with city lights across the surface',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Earth at night from space with city lights, header image for a guide to encoding and decoding Base64 text',
+    publishedAt: '2026-11-27',
     toolSlug: 'base64-encoder-decoder',
     toolCta: 'Encode or decode Base64 text',
     sections: [
@@ -1895,9 +1877,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Create SHA-1, SHA-256, SHA-384, or SHA-512 digests, compare a checksum, and understand what a hash can and cannot prove.',
     excerpt: 'A digest can help check whether two files match. Learn which algorithm to choose and why a matching hash is not a full security review.',
     image: '/blog/images/hash-generator-checksum.webp',
-    imageAlt: 'Portrait of a smiling man in soft light',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Smiling man in a white T-shirt, header image for a guide to generating hashes for text and files',
+    publishedAt: '2026-11-27',
     toolSlug: 'hash-generator',
     toolCta: 'Generate a SHA hash in your browser',
     sections: [
@@ -1961,9 +1942,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Remove CSS comments and excess whitespace, preserve strings and URLs, and learn what a safe minifier leaves unchanged.',
     excerpt: 'A CSS minifier can trim file bytes without merging rules. Check the output and keep the readable source for future edits.',
     image: '/blog/images/css-minifier-code.webp',
-    imageAlt: 'A woman in glasses against a blue background',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Woman in glasses and a grey hoodie against a blue wall, header image for a guide to minifying CSS',
+    publishedAt: '2026-11-27',
     toolSlug: 'css-minifier',
     toolCta: 'Minify CSS in your browser',
     sections: [
@@ -2026,9 +2006,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Read a JWT header, payload, signature segment, and time claims while understanding why decoding cannot verify a token.',
     excerpt: 'A decoded token can make claims readable, but it does not prove they are genuine. Learn what the header, payload, and time fields mean.',
     image: '/blog/images/jwt-decoder-token.webp',
-    imageAlt: 'A desktop display with charts and interface elements',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Laptop showing an analytics dashboard, header image for a guide to decoding a JWT and reading its claims',
+    publishedAt: '2026-11-28',
     toolSlug: 'jwt-decoder',
     toolCta: 'Decode a JWT in your browser',
     sections: [
@@ -2092,9 +2071,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Choose password length and character groups, understand the tool’s entropy estimate, and save the result in a password manager.',
     excerpt: 'A generator can make a password hard to guess, but safe storage and unique use matter just as much as its character mix.',
     image: '/blog/images/password-generator-security.webp',
-    imageAlt: 'Coworkers sitting together and working on laptops',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Black and white photo of people working at laptops, header image for a guide to creating strong random passwords',
+    publishedAt: '2026-11-28',
     toolSlug: 'password-generator',
     toolCta: 'Generate a random password',
     sections: [
@@ -2157,9 +2135,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Convert epoch timestamps and local dates, compare UTC and ISO output, and spot the common seconds-versus-milliseconds mistake.',
     excerpt: 'Timestamps are compact but easy to misread. Check the unit and timezone before using a converted date in logs or code.',
     image: '/blog/images/unix-timestamp-converter.webp',
-    imageAlt: 'A retro computer and electronic devices on a desk',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Retro computer and game consoles lit in pink and blue, a nod to the 1970 Unix timestamp epoch',
+    publishedAt: '2026-11-28',
     toolSlug: 'unix-timestamp-converter',
     toolCta: 'Convert a Unix timestamp',
     sections: [
@@ -2222,9 +2199,8 @@ export const blogPosts: BlogPost[] = [
     seoDescription: 'Reorder a pasted list by alphabet, embedded numbers, line length, reverse order, or shuffle while deciding how blanks and case work.',
     excerpt: 'Lists often need a quick sort before they can be checked or pasted elsewhere. Pick the ordering rule that matches the actual values.',
     image: '/blog/images/sort-lines-organize.webp',
-    imageAlt: 'A modern office lounge with tables, chairs, and large windows',
-    publishedAt: '2026-11-20',
-    publishedLabel: 'November 20, 2026',
+    imageAlt: 'Bright cafe counter with rows of jars on shelves, header image for a guide to sorting lines alphabetically or numerically',
+    publishedAt: '2026-11-29',
     toolSlug: 'sort-lines',
     toolCta: 'Sort lines in your browser',
     sections: [
@@ -2289,9 +2265,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'PNG can be a useful handoff format when an editor or workflow asks for it. The conversion keeps decoded pixels, but it cannot bring back detail already lost in a JPG.',
     image: '/blog/images/jpg-to-png-guide.webp',
-    imageAlt: 'A camera and lens prepared for a photography session',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Camera body and lenses on a dark desk, photos that may need converting from JPG to PNG for editing',
+    publishedAt: '2026-11-29',
     toolSlug: 'jpg-to-png',
     toolCta: 'Convert JPG images to PNG in your browser',
     sections: [
@@ -2355,9 +2330,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'WebP can make many photographs smaller, though each image responds differently. Compare the exported file at its intended display size before replacing the JPG.',
     image: '/blog/images/jpg-to-webp-guide.webp',
-    imageAlt: 'A blue evening sky above a city and distant hills',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Neon-lit city street at night, a JPG photo that can be made smaller as WebP',
+    publishedAt: '2026-11-29',
     toolSlug: 'jpg-to-webp',
     toolCta: 'Convert JPG photos to WebP in your browser',
     sections: [
@@ -2421,9 +2395,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'PNG is useful when an editor cannot open WebP or needs a compatible still image. Transparency can carry through, but lossy detail and animation limits remain.',
     image: '/blog/images/webp-to-png-guide.webp',
-    imageAlt: 'A quiet mountain lake reflected beneath a clear sky',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Desert road between red rocks, header image for a guide to converting WebP images to PNG',
+    publishedAt: '2026-11-29',
     toolSlug: 'webp-to-png',
     toolCta: 'Convert WebP files to PNG in your browser',
     sections: [
@@ -2487,9 +2460,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'JPG is widely accepted for photos, but it cannot contain transparency. Choose the color that fills transparent pixels and inspect the result before sharing it.',
     image: '/blog/images/webp-to-jpg-guide.webp',
-    imageAlt: 'A sunlit field and mountains seen from a broad open hillside',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Sun setting behind mountain ridges, a WebP photo to save as JPG with a solid background',
+    publishedAt: '2026-11-30',
     toolSlug: 'webp-to-jpg',
     toolCta: 'Convert WebP images to JPG in your browser',
     sections: [
@@ -2553,9 +2525,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'A quarter-turn can fix orientation, while a flip creates a mirror image. Use the preview to check direction and choose export settings that suit the file.',
     image: '/blog/images/image-rotator-guide.webp',
-    imageAlt: 'A mountain lake with a shoreline and reflections in calm water',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Mountain lake with a wooden cabin and cloudy peaks, header image for a guide to rotating and flipping images',
+    publishedAt: '2026-11-30',
     toolSlug: 'image-rotator',
     toolCta: 'Rotate or flip an image in your browser',
     sections: [
@@ -2619,9 +2590,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Base64 can embed a small image in CSS, HTML, or data, but its text form adds size. Choose the right output and check the complete copied value.',
     image: '/blog/images/image-to-base64-guide.webp',
-    imageAlt: 'Close view of electronic circuit components on a board',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Close-up of a circuit board, header image for a guide to using image Base64 data URIs',
+    publishedAt: '2026-11-30',
     toolSlug: 'image-to-base64',
     toolCta: 'Convert an image to Base64 in your browser',
     sections: [
@@ -2685,9 +2655,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Image formats trade file size, transparency, and compatibility differently. Pick a format for the destination, then check each converted file rather than relying on one default.',
     image: '/blog/images/image-converter-guide.webp',
-    imageAlt: 'A laptop and mobile devices arranged on a desk for web work',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Hands typing on a laptop resting on a bed, choosing an image format for a project',
+    publishedAt: '2026-12-01',
     toolSlug: 'image-converter',
     toolCta: 'Convert image formats in your browser',
     sections: [
@@ -2751,9 +2720,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Placeholder text can expose spacing and wrapping problems while a design is in progress. Match the sample length to the layout and replace it before launch.',
     image: '/blog/images/lorem-ipsum-generator-guide.webp',
-    imageAlt: 'A writer making notes by hand beside a notebook',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Fountain pen writing on lined paper, header image for a guide to generating lorem ipsum placeholder text',
+    publishedAt: '2026-12-01',
     toolSlug: 'lorem-ipsum-generator',
     toolCta: 'Generate placeholder Lorem Ipsum text',
     sections: [
@@ -2817,9 +2785,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Reversing characters, word order, or line order gives different results. Choose the mode that matches the task and check how it handles spacing.',
     image: '/blog/images/text-reverser-guide.webp',
-    imageAlt: 'An open book and handwritten notes arranged on a desk',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Hand writing in a notebook beside coffee and a croissant, header image for a guide to reversing text',
+    publishedAt: '2026-12-01',
     toolSlug: 'text-reverser',
     toolCta: 'Reverse characters, words, or lines',
     sections: [
@@ -2883,9 +2850,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Entity encoding makes certain characters visible as HTML references. Decoding helps inspect escaped text, but it does not sanitize content for every use.',
     image: '/blog/images/html-entity-encoder-guide.webp',
-    imageAlt: 'A software developer working at a screen with code visible',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Blurred lines of code on a screen, header image for a guide to encoding and decoding HTML entities',
+    publishedAt: '2026-12-01',
     toolSlug: 'html-entity-encoder-decoder',
     toolCta: 'Encode or decode HTML entities in your browser',
     sections: [
@@ -2949,9 +2915,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'HEX, RGB, and HSL describe the same opaque color in different ways. Convert between them, then verify contrast and appearance in the real interface.',
     image: '/blog/images/color-converter-guide.webp',
-    imageAlt: 'Paint brushes and bright pigments arranged on a palette',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Paint brushes and bright pigments, header image for a guide to converting HEX, RGB and HSL colors',
+    publishedAt: '2026-12-02',
     toolSlug: 'color-converter',
     toolCta: 'Convert colors between HEX, RGB, and HSL',
     sections: [
@@ -3015,9 +2980,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Text encodings turn characters into bytes before a number base displays them. Check the byte grouping and UTF-8 validity when converting text or code.',
     image: '/blog/images/hex-binary-ascii-guide.webp',
-    imageAlt: 'A laptop keyboard and code on a computer screen',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Close-up of code on a screen, header image for a guide to converting text to hex, binary and bytes',
+    publishedAt: '2026-12-02',
     toolSlug: 'hex-binary-ascii-converter',
     toolCta: 'Convert text to hex, binary, decimal, or octal',
     sections: [
@@ -3081,9 +3045,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'A bulk replacement can save tedious edits, but a broad pattern may change more than expected. Test a small sample and inspect the count before copying.',
     image: '/blog/images/find-and-replace-guide.webp',
-    imageAlt: 'A monitor showing charts and data in a bright workspace',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Monitor showing charts and data, header image for a guide to replacing text in bulk',
+    publishedAt: '2026-12-02',
     toolSlug: 'find-and-replace',
     toolCta: 'Find and replace text in your browser',
     sections: [
@@ -3147,9 +3110,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'A clean slug can make a URL easier to scan and maintain. Review how a generator normalizes text and check that each result is unique in your site.',
     image: '/blog/images/slug-generator-guide.webp',
-    imageAlt: 'Rows of books and printed pages on a library shelf',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Wall covered in pages from open books, header image for a guide to making readable URL slugs from titles',
+    publishedAt: '2026-12-03',
     toolSlug: 'slug-generator',
     toolCta: 'Generate URL-friendly slugs from titles',
     sections: [
@@ -3213,9 +3175,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Text copied from PDFs and email can carry uneven spaces and line breaks. Choose cleanup options carefully so paragraph boundaries and intended spacing survive.',
     image: '/blog/images/remove-extra-spaces-guide.webp',
-    imageAlt: 'Printed pages and books arranged for reading and editing',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Long library shelves lined with books, header image for a guide to cleaning extra spaces and line breaks',
+    publishedAt: '2026-12-03',
     toolSlug: 'remove-extra-spaces',
     toolCta: 'Remove extra spaces and clean copied text',
     sections: [
@@ -3279,9 +3240,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Written Morse uses spacing to separate letters and words. Check the separators and unsupported symbols when translating a copied message.',
     image: '/blog/images/morse-code-translator-guide.webp',
-    imageAlt: 'A radio tower standing against a blue evening sky',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Clear evening sky fading from blue to orange, header image for a guide to translating Morse code',
+    publishedAt: '2026-12-03',
     toolSlug: 'morse-code-translator',
     toolCta: 'Translate text to Morse code and back',
     sections: [
@@ -3345,9 +3305,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Roman numerals use subtractive pairs such as IV and CM. Check the allowed range and standard spelling when converting or validating a value.',
     image: '/blog/images/roman-numeral-converter-guide.webp',
-    imageAlt: 'Stone arches and columns in an ancient architectural site',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Handwritten algebra equations on paper, header image for a guide to converting Roman numerals',
+    publishedAt: '2026-12-03',
     toolSlug: 'roman-numeral-converter',
     toolCta: 'Convert numbers to Roman numerals and back',
     sections: [
@@ -3411,9 +3370,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'A useful unit conversion depends on choosing the right category and the right definition of a unit. Check gallon systems, data prefixes, and displayed precision.',
     image: '/blog/images/unit-converter-guide.webp',
-    imageAlt: 'A tape measure and construction tools on a work surface',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Construction workers on a building site seen from above, where metric and imperial units both come up',
+    publishedAt: '2026-12-04',
     toolSlug: 'unit-converter',
     toolCta: 'Convert measurements and data units',
     sections: [
@@ -3477,9 +3435,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'Writing an amount in words can prevent ambiguity on a form or invoice. Check the currency, decimal places, and spelling convention before using the result.',
     image: '/blog/images/number-to-words-guide.webp',
-    imageAlt: 'A paper chart with numbers and calculations on a desk',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Ruler, pens and a hand-drawn chart on paper, header image for a guide to writing numbers and money amounts in words',
+    publishedAt: '2026-12-04',
     toolSlug: 'number-to-words',
     toolCta: 'Write numbers and money amounts in English words',
     sections: [
@@ -3543,9 +3500,8 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       'A Caesar cipher shifts A to Z by a fixed number of letters. It is easy to experiment with for puzzles, but it offers no real protection for private data.',
     image: '/blog/images/caesar-cipher-guide.webp',
-    imageAlt: 'A laptop keyboard with a handwritten note and pen nearby',
-    publishedAt: '2026-11-23',
-    publishedLabel: 'November 23, 2026',
+    imageAlt: 'Hands playing an acoustic guitar, header image for a guide to the Caesar cipher for puzzles',
+    publishedAt: '2026-12-04',
     toolSlug: 'caesar-cipher',
     toolCta: 'Encrypt or decrypt text with a Caesar shift',
     sections: [
@@ -3613,3 +3569,14 @@ export const blogPostWordCount = (post: BlogPost): number =>
     .filter(Boolean).length
 
 export const blogReadingTime = (post: BlogPost): number => Math.max(1, Math.ceil(blogPostWordCount(post) / 225))
+
+/** "2026-11-20" -> "November 20, 2026", fixed to UTC so prerender and browser agree. */
+export const blogDateLabel = (isoDate: string): string =>
+  new Date(`${isoDate}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+
+/** Posts ordered newest first, for the blog index. Stable for posts sharing a date. */
+export const blogPostsNewestFirst = (): BlogPost[] =>
+  blogPosts
+    .map((post, index) => ({ post, index }))
+    .sort((a, b) => b.post.publishedAt.localeCompare(a.post.publishedAt) || b.index - a.index)
+    .map(({ post }) => post)
